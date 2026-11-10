@@ -9,8 +9,8 @@ module.exports = {
         SERVER_PORT: 8080,
         SPRING_DATASOURCE_URL: "jdbc:postgresql://localhost:5432/medicalfield",
         SPRING_DATASOURCE_USERNAME: "postgres",
-        SPRING_DATASOURCE_PASSWORD: "sua_senha_forte_aqui",
-        JWT_SECRET: "chave_secreta_compartilhada_entre_as_3_apis",
+        SPRING_DATASOURCE_PASSWORD: "postgres",
+        JWT_SECRET: "",
       },
     },
     {
@@ -21,8 +21,8 @@ module.exports = {
       interpreter: "none",
       env: {
         DATABASE_URL:
-          "postgresql://postgres:sua_senha_forte_aqui@localhost:5432/medicalfield",
-        JWT_SECRET: "chave_secreta_compartilhada_entre_as_3_apis",
+          "postgresql://postgres:postgres@localhost:5432/medicalfield",
+        JWT_SECRET: "",
       },
     },
     {
@@ -32,8 +32,8 @@ module.exports = {
       env: {
         PORT: 3001,
         DATABASE_URL:
-          "postgresql://postgres:sua_senha_forte_aqui@localhost:5432/medicalfield",
-        JWT_SECRET: "chave_secreta_compartilhada_entre_as_3_apis",
+          "postgresql://postgres:postgres@localhost:5432/medicalfield",
+        JWT_SECRET: "",
       },
     },
   ],
