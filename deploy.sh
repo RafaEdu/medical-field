@@ -1,5 +1,4 @@
 #!/bin/bash
-set -e
 
 echo "1. Baixando atualizações do GitHub..."
 git pull origin master

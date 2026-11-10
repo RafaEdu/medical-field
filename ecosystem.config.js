@@ -4,7 +4,7 @@ module.exports = {
       name: "api-core-java",
       cwd: "./backend-core-java",
       script: "java",
-      args: "-Xms128m -Xmx384m -jar target/core-0.0.1-SNAPSHOT.jar",
+      args: "-Xms128m -Xmx384m -jar target/app.jar",
       env: {
         SERVER_PORT: 8080,
         SPRING_DATASOURCE_URL: "jdbc:postgresql://localhost:5432/medicalfield",
