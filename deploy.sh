@@ -2,7 +2,7 @@
 set -e
 
 echo "1. Baixando atualizações do GitHub..."
-git pull origin main
+git pull origin master
 
 echo "2. Compilando Portal Administrativo (ReactJS)..."
 cd web-admin
