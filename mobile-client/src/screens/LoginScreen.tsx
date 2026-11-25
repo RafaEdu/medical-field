@@ -20,6 +20,7 @@ interface LoginScreenProps {
 
 export function LoginScreen({ onAuthenticated }: LoginScreenProps) {
   const [apiBaseUrl, setApiBaseUrl] = useState(DEFAULT_API_BASE_URL);
+  const [showServerConfig, setShowServerConfig] = useState(false);
   const [registro, setRegistro] = useState('CRM-RS12345');
   const [senha, setSenha] = useState('123456');
   const [loading, setLoading] = useState(false);
@@ -27,7 +28,7 @@ export function LoginScreen({ onAuthenticated }: LoginScreenProps) {
 
   async function handleLogin() {
     if (!registro.trim() || !senha.trim()) {
-      setError('Informe o registro profissional e a senha.');
+      setError('Informe registro e senha.');
       return;
     }
 
@@ -51,7 +52,7 @@ export function LoginScreen({ onAuthenticated }: LoginScreenProps) {
         (err as { response?: { data?: { message?: string } }; message?: string })
           ?.response?.data?.message ||
         (err as Error)?.message ||
-        'Não foi possível autenticar. Verifique conexão e credenciais.';
+        'Falha na autenticação.';
       setError(msg);
     } finally {
       setLoading(false);
@@ -72,26 +73,21 @@ export function LoginScreen({ onAuthenticated }: LoginScreenProps) {
             <Text style={styles.logoText}>MF</Text>
           </View>
           <Text style={styles.title}>MedicalField</Text>
-          <Text style={styles.subtitle}>
-            Prontuário de Emergência • Offline-First
-          </Text>
         </View>
 
         <View style={styles.card}>
-          <Text style={styles.cardTitle}>Acesso do Profissional</Text>
-
           {error && (
             <View style={styles.errorBox}>
               <Text style={styles.errorText}>{error}</Text>
             </View>
           )}
 
-          <Text style={styles.label}>Registro (CRM / COREN / ID)</Text>
+          <Text style={styles.label}>Registro</Text>
           <TextInput
             style={styles.input}
             value={registro}
             onChangeText={setRegistro}
-            placeholder="Ex: CRM-RS12345"
+            placeholder="CRM / COREN / ID"
             autoCapitalize="characters"
             autoCorrect={false}
           />
@@ -101,19 +97,22 @@ export function LoginScreen({ onAuthenticated }: LoginScreenProps) {
             style={styles.input}
             value={senha}
             onChangeText={setSenha}
-            placeholder="Digite sua senha"
+            placeholder="Senha"
             secureTextEntry
           />
 
-          <Text style={styles.label}>Servidor API (Gateway Nginx)</Text>
-          <TextInput
-            style={[styles.input, styles.monoInput]}
-            value={apiBaseUrl}
-            onChangeText={setApiBaseUrl}
-            autoCapitalize="none"
-            autoCorrect={false}
-            placeholder="http://177.44.248.55/api"
-          />
+          {showServerConfig && (
+            <>
+              <Text style={styles.label}>Servidor</Text>
+              <TextInput
+                style={[styles.input, styles.monoInput]}
+                value={apiBaseUrl}
+                onChangeText={setApiBaseUrl}
+                autoCapitalize="none"
+                autoCorrect={false}
+              />
+            </>
+          )}
 
           <TouchableOpacity
             style={[styles.primaryBtn, loading && styles.disabledBtn]}
@@ -123,27 +122,18 @@ export function LoginScreen({ onAuthenticated }: LoginScreenProps) {
             {loading ? (
               <ActivityIndicator color="#FFFFFF" />
             ) : (
-              <Text style={styles.primaryBtnText}>Entrar e Salvar Sessão</Text>
+              <Text style={styles.primaryBtnText}>Entrar</Text>
             )}
           </TouchableOpacity>
 
-          <Text style={styles.quickLabel}>
-            Atalhos de demonstração (senha: 123456):
-          </Text>
-          <View style={styles.quickRow}>
-            {['CRM-RS12345', 'COREN-RS9999', 'SOC-001'].map((reg) => (
-              <TouchableOpacity
-                key={reg}
-                style={styles.chipBtn}
-                onPress={() => {
-                  setRegistro(reg);
-                  setSenha('123456');
-                }}
-              >
-                <Text style={styles.chipText}>{reg}</Text>
-              </TouchableOpacity>
-            ))}
-          </View>
+          <TouchableOpacity
+            style={styles.serverToggle}
+            onPress={() => setShowServerConfig((v) => !v)}
+          >
+            <Text style={styles.serverToggleText}>
+              {showServerConfig ? 'Ocultar servidor' : 'Configurar servidor'}
+            </Text>
+          </TouchableOpacity>
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
@@ -165,51 +155,35 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   logoBadge: {
-    width: 60,
-    height: 60,
-    borderRadius: 16,
+    width: 56,
+    height: 56,
+    borderRadius: 14,
     backgroundColor: '#2563EB',
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 12,
+    marginBottom: 10,
   },
   logoText: {
     color: '#FFFFFF',
-    fontSize: 24,
+    fontSize: 22,
     fontWeight: '800',
   },
   title: {
     color: '#FFFFFF',
-    fontSize: 26,
+    fontSize: 24,
     fontWeight: '800',
-  },
-  subtitle: {
-    color: '#93C5FD',
-    fontSize: 13,
-    marginTop: 4,
   },
   card: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 16,
+    borderRadius: 14,
     padding: 20,
-    shadowColor: '#000',
-    shadowOpacity: 0.2,
-    shadowRadius: 12,
-    elevation: 5,
-  },
-  cardTitle: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: '#0F2C59',
-    marginBottom: 14,
   },
   label: {
     fontSize: 12,
     fontWeight: '700',
     color: '#475569',
-    marginBottom: 6,
+    marginBottom: 5,
     marginTop: 10,
-    textTransform: 'uppercase',
   },
   input: {
     borderWidth: 1,
@@ -227,7 +201,7 @@ const styles = StyleSheet.create({
   primaryBtn: {
     backgroundColor: '#0F2C59',
     borderRadius: 10,
-    paddingVertical: 14,
+    paddingVertical: 13,
     alignItems: 'center',
     marginTop: 18,
   },
@@ -245,35 +219,20 @@ const styles = StyleSheet.create({
     borderColor: '#FECACA',
     borderRadius: 8,
     padding: 10,
-    marginBottom: 8,
+    marginBottom: 6,
   },
   errorText: {
     color: '#DC2626',
     fontSize: 13,
     fontWeight: '600',
   },
-  quickLabel: {
-    fontSize: 12,
+  serverToggle: {
+    marginTop: 14,
+    alignItems: 'center',
+  },
+  serverToggleText: {
     color: '#64748B',
-    marginTop: 16,
-    marginBottom: 8,
-  },
-  quickRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-  },
-  chipBtn: {
-    backgroundColor: '#EFF6FF',
-    borderWidth: 1,
-    borderColor: '#BFDBFE',
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 8,
-  },
-  chipText: {
-    color: '#1D4ED8',
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '600',
   },
 });

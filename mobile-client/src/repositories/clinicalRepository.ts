@@ -492,8 +492,7 @@ export class ClinicalRepository {
           pessoaId: pessoaObj?.id,
           prontuarioId: atendimentoObj.prontuario_id,
           atendimentoId: savedAtendimento.id,
-          message:
-            'Ocorrência registrada ONLINE e sincronizada imediatamente no Portal!',
+          message: 'Atendimento salvo e sincronizado.',
         };
       } catch (err) {
         // Se for erro de validação HTTP (4xx), propaga para o usuário corrigir
@@ -524,8 +523,7 @@ export class ClinicalRepository {
       pessoaId: pessoaObj?.id,
       prontuarioId: atendimentoObj.prontuario_id,
       atendimentoId: atendimentoObj.id,
-      message:
-        'Modo OFFLINE: ocorrência salva no SQLite local e enfileirada na Sync Outbox!',
+      message: 'Salvo offline na fila de envio.',
     };
   }
 

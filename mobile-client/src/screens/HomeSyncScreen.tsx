@@ -26,7 +26,6 @@ interface HomeSyncScreenProps {
   lastBanner: { type: 'success' | 'error' | 'info'; text: string } | null;
   onRefreshData: () => Promise<void>;
   onBanner: (banner: { type: 'success' | 'error' | 'info'; text: string }) => void;
-  onGoToOcorrencia: () => void;
   onLogout: () => void;
 }
 
@@ -38,7 +37,6 @@ export function HomeSyncScreen({
   lastBanner,
   onRefreshData,
   onBanner,
-  onGoToOcorrencia,
   onLogout,
 }: HomeSyncScreenProps) {
   const [pulling, setPulling] = useState(false);
@@ -46,10 +44,7 @@ export function HomeSyncScreen({
 
   async function handlePull() {
     if (!networkStatus.isOnline) {
-      onBanner({
-        type: 'error',
-        text: 'Você está OFFLINE. Conecte-se ou desative "Forçar Offline" para baixar dados do Portal.',
-      });
+      onBanner({ type: 'error', text: 'Sem conexão para receber dados.' });
       return;
     }
 
@@ -59,14 +54,14 @@ export function HomeSyncScreen({
       await onRefreshData();
       onBanner({
         type: 'success',
-        text: `Pull concluído! ${res.medicamentos} medicamento(s), ${res.pessoas} paciente(s), ${res.prontuarios} prontuário(s) e ${res.atendimentos} atendimento(s) salvos no SQLite local.`,
+        text: `Atualizado: ${res.medicamentos} meds, ${res.prontuarios} prontuários, ${res.atendimentos} atendimentos.`,
       });
     } catch (err) {
       const msg =
         (err as { response?: { data?: { message?: string } }; message?: string })
           ?.response?.data?.message ||
         (err as Error)?.message ||
-        'Erro ao sincronizar dados do Portal.';
+        'Erro ao receber dados.';
       onBanner({ type: 'error', text: msg });
     } finally {
       setPulling(false);
@@ -92,18 +87,13 @@ export function HomeSyncScreen({
   const totalPending = stats.pendingOutbox + stats.pendingLogs;
 
   return (
-    <ScrollView
-      style={styles.screen}
-      contentContainerStyle={styles.content}
-    >
-      {/* Card Profissional */}
+    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+      {/* Profissional */}
       <View style={styles.card}>
         <View style={styles.rowBetween}>
           <View style={{ flex: 1 }}>
             <Text style={styles.profName}>{session.profissional.nome}</Text>
-            <Text style={styles.profMeta}>
-              {session.profissional.registro} • {session.profissional.cargo}
-            </Text>
+            <Text style={styles.profMeta}>{session.profissional.registro}</Text>
           </View>
           <TouchableOpacity style={styles.logoutBtn} onPress={onLogout}>
             <Text style={styles.logoutBtnText}>Sair</Text>
@@ -137,17 +127,11 @@ export function HomeSyncScreen({
         </View>
       )}
 
-      {/* Ações Principais de Sincronização */}
-      <View style={styles.card}>
-        <Text style={styles.sectionTitle}>Sincronização Offline-First</Text>
-        <Text style={styles.sectionSub}>
-          O Observer automático drena a fila assim que o celular volta a ficar
-          online, ou você pode acionar manualmente abaixo.
-        </Text>
-
+      {/* Sincronização */}
+      <View style={styles.syncRow}>
         <TouchableOpacity
           style={[
-            styles.actionBtn,
+            styles.syncBtn,
             styles.pullBtn,
             (!networkStatus.isOnline || pulling) && styles.disabledBtn,
           ]}
@@ -155,17 +139,15 @@ export function HomeSyncScreen({
           disabled={pulling}
         >
           {pulling ? (
-            <ActivityIndicator color="#FFFFFF" />
+            <ActivityIndicator color="#FFFFFF" size="small" />
           ) : (
-            <Text style={styles.actionBtnText}>
-              ⬇ Sincronizar do Portal (Receber Dados)
-            </Text>
+            <Text style={styles.syncBtnText}>⬇ Receber Dados</Text>
           )}
         </TouchableOpacity>
 
         <TouchableOpacity
           style={[
-            styles.actionBtn,
+            styles.syncBtn,
             totalPending > 0 ? styles.pushBtnPending : styles.pushBtnIdle,
             (!networkStatus.isOnline || pushing) && styles.disabledBtn,
           ]}
@@ -173,54 +155,39 @@ export function HomeSyncScreen({
           disabled={pushing}
         >
           {pushing ? (
-            <ActivityIndicator color="#FFFFFF" />
+            <ActivityIndicator color="#FFFFFF" size="small" />
           ) : (
-            <Text style={styles.actionBtnText}>
-              ⬆ Enviar Pendências para o Portal ({stats.pendingOutbox} clínicos
-              / {stats.pendingLogs} logs)
+            <Text style={styles.syncBtnText}>
+              ⬆ Enviar{stats.pendingOutbox > 0 ? ` (${stats.pendingOutbox})` : ''}
             </Text>
           )}
         </TouchableOpacity>
-
-        <TouchableOpacity
-          style={[styles.actionBtn, styles.ocorrenciaBtn]}
-          onPress={onGoToOcorrencia}
-        >
-          <Text style={styles.actionBtnText}>
-            + Registrar Nova Ocorrência ({networkStatus.isOnline ? 'ONLINE' : 'OFFLINE'})
-          </Text>
-        </TouchableOpacity>
       </View>
 
-      {/* Resumo da Base SQLite Local */}
-      <View style={styles.card}>
-        <Text style={styles.sectionTitle}>Base Local (SQLite no Dispositivo)</Text>
-        <View style={styles.kpiGrid}>
-          <View style={styles.kpiBox}>
-            <Text style={styles.kpiVal}>{stats.medicamentos}</Text>
-            <Text style={styles.kpiLabel}>Medicamentos</Text>
-          </View>
-          <View style={styles.kpiBox}>
-            <Text style={styles.kpiVal}>{stats.pessoas}</Text>
-            <Text style={styles.kpiLabel}>Pacientes</Text>
-          </View>
-          <View style={styles.kpiBox}>
-            <Text style={styles.kpiVal}>{stats.prontuarios}</Text>
-            <Text style={styles.kpiLabel}>Prontuários</Text>
-          </View>
-          <View style={styles.kpiBox}>
-            <Text style={styles.kpiVal}>{stats.atendimentos}</Text>
-            <Text style={styles.kpiLabel}>Atendimentos</Text>
-          </View>
+      {/* Contadores Compactos */}
+      <View style={styles.kpiRow}>
+        <View style={styles.kpiBox}>
+          <Text style={styles.kpiVal}>{stats.atendimentos}</Text>
+          <Text style={styles.kpiLabel}>Atend.</Text>
+        </View>
+        <View style={styles.kpiBox}>
+          <Text style={styles.kpiVal}>{stats.prontuarios}</Text>
+          <Text style={styles.kpiLabel}>Pront.</Text>
+        </View>
+        <View style={styles.kpiBox}>
+          <Text style={styles.kpiVal}>{stats.pessoas}</Text>
+          <Text style={styles.kpiLabel}>Pacientes</Text>
+        </View>
+        <View style={styles.kpiBox}>
+          <Text style={styles.kpiVal}>{stats.medicamentos}</Text>
+          <Text style={styles.kpiLabel}>Meds</Text>
         </View>
       </View>
 
-      {/* Fila Sync Outbox */}
+      {/* Fila Pendente (compacta) */}
       <View style={styles.card}>
         <View style={styles.rowBetween}>
-          <Text style={styles.sectionTitle}>
-            Fila Sync Outbox ({outboxItems.length})
-          </Text>
+          <Text style={styles.sectionTitle}>Fila de Envio</Text>
           <View
             style={[
               styles.badge,
@@ -235,33 +202,19 @@ export function HomeSyncScreen({
                   : styles.badgeTextOk,
               ]}
             >
-              {outboxItems.length > 0 ? 'PENDENTE ENVIO' : 'SINCRONIZADO'}
+              {outboxItems.length > 0
+                ? `${outboxItems.length} pendente(s)`
+                : 'Sincronizado'}
             </Text>
           </View>
         </View>
 
-        {outboxItems.length === 0 ? (
-          <Text style={styles.emptyText}>
-            Nenhum registro aguardando envio. Novos atendimentos registrados
-            offline aparecerão aqui em ordem (PESSOA → PRONTUÁRIO → ATENDIMENTO).
-          </Text>
-        ) : (
-          outboxItems.map((item) => (
-            <View key={item.id} style={styles.outboxRow}>
-              <View style={styles.rowBetween}>
-                <Text style={styles.outboxType}>{item.entity_type}</Text>
-                <Text style={styles.outboxId}>
-                  UUID: {item.entity_id.slice(0, 8)}...
-                </Text>
-              </View>
-              {item.last_error ? (
-                <Text style={styles.outboxErr}>
-                  Último erro: {item.last_error}
-                </Text>
-              ) : null}
-            </View>
-          ))
-        )}
+        {outboxItems.map((item) => (
+          <View key={item.id} style={styles.outboxRow}>
+            <Text style={styles.outboxType}>{item.entity_type}</Text>
+            <Text style={styles.outboxId}>{item.entity_id.slice(0, 8)}</Text>
+          </View>
+        ))}
       </View>
     </ScrollView>
   );
@@ -274,13 +227,13 @@ const styles = StyleSheet.create({
   },
   content: {
     padding: 14,
-    paddingBottom: 30,
+    paddingBottom: 24,
     gap: 12,
   },
   card: {
     backgroundColor: '#FFFFFF',
     borderRadius: 12,
-    padding: 16,
+    padding: 14,
     borderWidth: 1,
     borderColor: '#E2E8F0',
   },
@@ -291,7 +244,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   profName: {
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: '700',
     color: '#0F2C59',
   },
@@ -312,7 +265,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
   banner: {
-    padding: 12,
+    padding: 11,
     borderRadius: 10,
     borderWidth: 1,
   },
@@ -335,23 +288,15 @@ const styles = StyleSheet.create({
   bannerTextSuccess: { color: '#15803D' },
   bannerTextError: { color: '#B91C1C' },
   bannerTextInfo: { color: '#1D4ED8' },
-  sectionTitle: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#0F2C59',
-    marginBottom: 4,
+  syncRow: {
+    flexDirection: 'row',
+    gap: 10,
   },
-  sectionSub: {
-    fontSize: 12,
-    color: '#64748B',
-    marginBottom: 12,
-  },
-  actionBtn: {
+  syncBtn: {
+    flex: 1,
     paddingVertical: 13,
-    paddingHorizontal: 14,
     borderRadius: 10,
     alignItems: 'center',
-    marginBottom: 10,
   },
   pullBtn: {
     backgroundColor: '#2563EB',
@@ -362,45 +307,45 @@ const styles = StyleSheet.create({
   pushBtnIdle: {
     backgroundColor: '#475569',
   },
-  ocorrenciaBtn: {
-    backgroundColor: '#059669',
-    marginBottom: 0,
-  },
   disabledBtn: {
     opacity: 0.5,
   },
-  actionBtnText: {
+  syncBtnText: {
     color: '#FFFFFF',
     fontWeight: '700',
     fontSize: 14,
   },
-  kpiGrid: {
+  kpiRow: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 10,
-    marginTop: 8,
+    gap: 8,
   },
   kpiBox: {
-    width: '47%',
-    backgroundColor: '#F8FAFC',
+    flex: 1,
+    backgroundColor: '#FFFFFF',
     borderWidth: 1,
     borderColor: '#E2E8F0',
     borderRadius: 10,
-    padding: 12,
+    paddingVertical: 12,
+    alignItems: 'center',
   },
   kpiVal: {
-    fontSize: 22,
+    fontSize: 20,
     fontWeight: '800',
     color: '#0F2C59',
   },
   kpiLabel: {
-    fontSize: 12,
+    fontSize: 11,
     color: '#64748B',
     fontWeight: '600',
     marginTop: 2,
   },
+  sectionTitle: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#0F2C59',
+  },
   badge: {
-    paddingHorizontal: 8,
+    paddingHorizontal: 9,
     paddingVertical: 3,
     borderRadius: 999,
   },
@@ -409,31 +354,25 @@ const styles = StyleSheet.create({
   badgeText: { fontSize: 11, fontWeight: '700' },
   badgeTextWarn: { color: '#92400E' },
   badgeTextOk: { color: '#166534' },
-  emptyText: {
-    fontSize: 12,
-    color: '#64748B',
-    marginTop: 8,
-  },
   outboxRow: {
     marginTop: 8,
-    padding: 10,
+    paddingVertical: 8,
+    paddingHorizontal: 10,
     borderRadius: 8,
     backgroundColor: '#FFFBEB',
     borderWidth: 1,
     borderColor: '#FDE68A',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
   },
   outboxType: {
     fontSize: 12,
-    fontWeight: '800',
+    fontWeight: '700',
     color: '#92400E',
   },
   outboxId: {
     fontSize: 11,
     color: '#78350F',
-  },
-  outboxErr: {
-    fontSize: 11,
-    color: '#DC2626',
-    marginTop: 4,
   },
 });

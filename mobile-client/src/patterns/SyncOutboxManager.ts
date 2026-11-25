@@ -7,6 +7,7 @@ import type {
   Prontuario,
   SyncPushResult,
 } from '../types/models';
+import { sanitizeIsoDateOrNull } from '../utils/formatters';
 import { networkMonitor } from './NetworkMonitor';
 
 export interface SyncEvent {
@@ -35,7 +36,9 @@ export class SyncOutboxManager {
       (status: NetworkStatus, prev: NetworkStatus) => {
         // Transição Offline -> Online dispara drenagem automática da Outbox
         if (this.enabled && !prev.isOnline && status.isOnline) {
-          void this.drainOutboxAndLogs('AUTO_OBSERVER');
+          this.drainOutboxAndLogs('AUTO_OBSERVER').catch(() => {
+            // Erro já notificado à UI via evento SYNC_ERROR
+          });
         }
       }
     );
@@ -86,7 +89,7 @@ export class SyncOutboxManager {
 
     const net = networkMonitor.getStatus();
     if (!net.isOnline) {
-      const msg = 'Dispositivo offline. Conecte-se ou desative "Forçar Offline" para sincronizar.';
+      const msg = 'Sem conexão para enviar pendências.';
       if (trigger === 'MANUAL') {
         this.emit({ type: 'SYNC_ERROR', trigger, error: msg });
       }
@@ -100,7 +103,7 @@ export class SyncOutboxManager {
       const emptyResult: SyncPushResult = {
         pushedEntities: 0,
         pushedLogs: 0,
-        message: 'Nenhuma pendência offline para enviar ao Portal.',
+        message: 'Nenhuma pendência para enviar.',
       };
       if (trigger === 'MANUAL') {
         this.emit({ type: 'SYNC_COMPLETED', trigger, result: emptyResult });
@@ -124,7 +127,11 @@ export class SyncOutboxManager {
         for (const item of outboxItems) {
           const parsed = JSON.parse(item.payload);
           if (item.entity_type === 'PESSOA') {
-            pessoas.push(parsed as Pessoa);
+            const p = parsed as Pessoa;
+            pessoas.push({
+              ...p,
+              data_nascimento: sanitizeIsoDateOrNull(p.data_nascimento),
+            });
           } else if (item.entity_type === 'PRONTUARIO') {
             prontuarios.push(parsed as Prontuario);
           } else if (item.entity_type === 'ATENDIMENTO') {
@@ -159,7 +166,7 @@ export class SyncOutboxManager {
         pushedEntities,
         pushedLogs,
         strategy: strategyName,
-        message: `Sincronização concluída: ${pushedEntities} registro(s) clínico(s) e ${pushedLogs} log(s) offline enviados!`,
+        message: `Enviado: ${pushedEntities} registro(s) e ${pushedLogs} log(s).`,
       };
       this.emit({ type: 'SYNC_COMPLETED', trigger, result });
       return result;

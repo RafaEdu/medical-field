@@ -73,7 +73,6 @@ export default function App() {
     setOutboxItems(outbox);
   }, []);
 
-  // Inicializa SQLite, Sessão persistida e Padrão Observer (NetworkMonitor -> SyncOutboxManager)
   useEffect(() => {
     networkMonitor.start();
     syncOutboxManager.attach();
@@ -84,13 +83,7 @@ export default function App() {
 
     const unsubSync = syncOutboxManager.subscribe((event) => {
       if (event.type === 'SYNC_STARTED') {
-        setLastBanner({
-          type: 'info',
-          text:
-            event.trigger === 'AUTO_OBSERVER'
-              ? 'Conexão restabelecida! Observer drenando fila Outbox automaticamente...'
-              : 'Sincronizando pendências com o Portal...',
-        });
+        setLastBanner({ type: 'info', text: 'Sincronizando pendências...' });
       } else if (event.type === 'SYNC_COMPLETED' && event.result) {
         setLastBanner({ type: 'success', text: event.result.message });
         void refreshLocalData();
@@ -141,7 +134,6 @@ export default function App() {
     return (
       <View style={styles.bootContainer}>
         <ActivityIndicator size="large" color="#FFFFFF" />
-        <Text style={styles.bootText}>Inicializando SQLite MedicalField...</Text>
         <StatusBar style="light" />
       </View>
     );
@@ -163,7 +155,6 @@ export default function App() {
     <SafeAreaView style={[styles.safeArea, { paddingTop: androidPaddingTop }]}>
       <StatusBar style="light" />
 
-      {/* Cabeçalho com Status Real de Rede + Switch "Forçar Offline" */}
       <View
         style={[
           styles.header,
@@ -171,18 +162,14 @@ export default function App() {
         ]}
       >
         <View style={{ flex: 1 }}>
-          <Text style={styles.headerTitle}>MedicalField Mobile</Text>
+          <Text style={styles.headerTitle}>MedicalField</Text>
           <Text style={styles.headerStatus}>
-            {networkStatus.isOnline
-              ? `● ONLINE (${networkStatus.connectionType.toUpperCase()})`
-              : networkStatus.isForcedOffline
-                ? '● OFFLINE (FORÇADO NA UI)'
-                : '● OFFLINE (SEM REDE REAL)'}
+            {networkStatus.isOnline ? '● Online' : '● Offline'}
           </Text>
         </View>
 
         <View style={styles.switchBox}>
-          <Text style={styles.switchLabel}>Forçar Offline</Text>
+          <Text style={styles.switchLabel}>Offline</Text>
           <Switch
             value={networkStatus.isForcedOffline}
             onValueChange={(val) => networkMonitor.setForcedOffline(val)}
@@ -192,7 +179,6 @@ export default function App() {
         </View>
       </View>
 
-      {/* Conteúdo da Aba Ativa */}
       <View style={styles.body}>
         {activeTab === 'home' && (
           <HomeSyncScreen
@@ -203,7 +189,6 @@ export default function App() {
             lastBanner={lastBanner}
             onRefreshData={refreshLocalData}
             onBanner={setLastBanner}
-            onGoToOcorrencia={() => setActiveTab('ocorrencia')}
             onLogout={handleLogout}
           />
         )}
@@ -231,7 +216,6 @@ export default function App() {
         )}
       </View>
 
-      {/* Navegação Inferior */}
       <View style={styles.tabBar}>
         <TouchableOpacity
           style={[styles.tabItem, activeTab === 'home' && styles.tabItemActive]}
@@ -243,26 +227,19 @@ export default function App() {
               activeTab === 'home' && styles.tabLabelActive,
             ]}
           >
-            Início / Sync
-            {stats.pendingOutbox > 0 ? ` (${stats.pendingOutbox})` : ''}
+            Início{stats.pendingOutbox > 0 ? ` (${stats.pendingOutbox})` : ''}
           </Text>
         </TouchableOpacity>
 
         <TouchableOpacity
           style={[
             styles.tabItem,
-            activeTab === 'ocorrencia' && styles.tabItemActive,
+            styles.tabItemPrimary,
+            activeTab === 'ocorrencia' && styles.tabItemPrimaryActive,
           ]}
           onPress={() => setActiveTab('ocorrencia')}
         >
-          <Text
-            style={[
-              styles.tabLabel,
-              activeTab === 'ocorrencia' && styles.tabLabelActive,
-            ]}
-          >
-            + Ocorrência
-          </Text>
+          <Text style={styles.tabLabelPrimary}>+ Novo Atendimento</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -275,7 +252,7 @@ export default function App() {
               activeTab === 'base' && styles.tabLabelActive,
             ]}
           >
-            Base Local
+            Registros
           </Text>
         </TouchableOpacity>
       </View>
@@ -289,12 +266,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#081A36',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 12,
-  },
-  bootText: {
-    color: '#DBEAFE',
-    fontSize: 14,
-    fontWeight: '600',
   },
   safeArea: {
     flex: 1,
@@ -302,7 +273,7 @@ const styles = StyleSheet.create({
   },
   header: {
     paddingHorizontal: 14,
-    paddingVertical: 10,
+    paddingVertical: 9,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -323,7 +294,6 @@ const styles = StyleSheet.create({
     color: '#E2E8F0',
     fontSize: 11,
     fontWeight: '700',
-    marginTop: 2,
   },
   switchBox: {
     alignItems: 'center',
@@ -332,7 +302,7 @@ const styles = StyleSheet.create({
   },
   switchLabel: {
     color: '#FFFFFF',
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '700',
   },
   body: {
@@ -344,25 +314,45 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderTopWidth: 1,
     borderColor: '#CBD5E1',
-    paddingBottom: Platform.OS === 'ios' ? 10 : 6,
-    paddingTop: 6,
+    paddingTop: 12,
+    paddingBottom: Platform.OS === 'ios' ? 28 : 26,
+    paddingHorizontal: 10,
+    gap: 8,
+    elevation: 8,
+    shadowColor: '#000',
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: -2 },
   },
   tabItem: {
     flex: 1,
     alignItems: 'center',
-    paddingVertical: 8,
-    marginHorizontal: 4,
-    borderRadius: 8,
+    justifyContent: 'center',
+    paddingVertical: 14,
+    borderRadius: 12,
+    backgroundColor: '#F8FAFC',
   },
   tabItemActive: {
-    backgroundColor: '#EFF6FF',
+    backgroundColor: '#DBEAFE',
+  },
+  tabItemPrimary: {
+    flex: 1.45,
+    backgroundColor: '#059669',
+  },
+  tabItemPrimaryActive: {
+    backgroundColor: '#047857',
   },
   tabLabel: {
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: '700',
-    color: '#64748B',
+    color: '#475569',
   },
   tabLabelActive: {
     color: '#1D4ED8',
+  },
+  tabLabelPrimary: {
+    fontSize: 13,
+    fontWeight: '800',
+    color: '#FFFFFF',
   },
 });

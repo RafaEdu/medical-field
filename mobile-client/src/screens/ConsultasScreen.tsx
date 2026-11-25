@@ -43,7 +43,7 @@ export function ConsultasScreen({
               subTab === 'atendimentos' && styles.subTabTextActive,
             ]}
           >
-            Atendimentos ({atendimentos.length})
+            Atend. ({atendimentos.length})
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
@@ -59,7 +59,7 @@ export function ConsultasScreen({
               subTab === 'prontuarios' && styles.subTabTextActive,
             ]}
           >
-            Prontuários ({prontuarios.length})
+            Pront. ({prontuarios.length})
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
@@ -83,9 +83,7 @@ export function ConsultasScreen({
       <ScrollView contentContainerStyle={styles.listContent}>
         {subTab === 'atendimentos' &&
           (atendimentos.length === 0 ? (
-            <Text style={styles.emptyText}>
-              Nenhum atendimento armazenado localmente.
-            </Text>
+            <Text style={styles.emptyText}>Sem atendimentos.</Text>
           ) : (
             atendimentos.map((at) => (
               <View key={at.id} style={styles.itemCard}>
@@ -107,7 +105,7 @@ export function ConsultasScreen({
                           : styles.textSynced,
                       ]}
                     >
-                      {at.synced === 0 ? 'OFFLINE PENDENTE' : 'SINCRONIZADO'}
+                      {at.synced === 0 ? 'Pendente' : 'Sync'}
                     </Text>
                   </View>
                 </View>
@@ -115,21 +113,15 @@ export function ConsultasScreen({
                   {at.protocolo_triagem} • Glasgow {at.escala_glasgow}/15
                 </Text>
                 <Text style={styles.itemSub}>
-                  {new Date(at.data_atendimento).toLocaleString('pt-BR')} •{' '}
-                  {at.profissional_nome || at.profissional_registro || ''}
+                  {new Date(at.data_atendimento).toLocaleString('pt-BR')}
                 </Text>
-                {at.observacoes ? (
-                  <Text style={styles.itemObs}>{at.observacoes}</Text>
-                ) : null}
               </View>
             ))
           ))}
 
         {subTab === 'prontuarios' &&
           (prontuarios.length === 0 ? (
-            <Text style={styles.emptyText}>
-              Nenhum prontuário armazenado localmente.
-            </Text>
+            <Text style={styles.emptyText}>Sem prontuários.</Text>
           ) : (
             prontuarios.map((pr) => (
               <View key={pr.id} style={styles.itemCard}>
@@ -151,19 +143,15 @@ export function ConsultasScreen({
                           : styles.textSynced,
                       ]}
                     >
-                      {pr.synced === 0 ? 'OFFLINE PENDENTE' : 'SINCRONIZADO'}
+                      {pr.synced === 0 ? 'Pendente' : 'Sync'}
                     </Text>
                   </View>
                 </View>
                 <Text style={styles.itemMeta}>
-                  CPF: {pr.pessoa_cpf || '—'} • Sangue:{' '}
-                  {pr.tipo_sanguineo || 'N/I'}
+                  {pr.pessoa_cpf || '—'} • {pr.tipo_sanguineo || '—'}
                 </Text>
-                <Text style={styles.itemSub}>
-                  Alergias: {pr.alergias || 'Nenhuma'}
-                </Text>
-                {pr.historico_clinico ? (
-                  <Text style={styles.itemObs}>{pr.historico_clinico}</Text>
+                {pr.alergias ? (
+                  <Text style={styles.itemSub}>Alergias: {pr.alergias}</Text>
                 ) : null}
               </View>
             ))
@@ -171,22 +159,12 @@ export function ConsultasScreen({
 
         {subTab === 'medicamentos' &&
           (medicamentos.length === 0 ? (
-            <Text style={styles.emptyText}>
-              Nenhum medicamento na base local. Sincronize com o Portal.
-            </Text>
+            <Text style={styles.emptyText}>Sem medicamentos.</Text>
           ) : (
             medicamentos.map((med) => (
               <View key={med.id} style={styles.itemCard}>
                 <Text style={styles.itemTitle}>{med.nome}</Text>
-                <Text style={styles.itemMeta}>
-                  Princípio ativo: {med.principio_ativo}
-                </Text>
-                <Text style={styles.itemSub}>
-                  Dosagem padrão: {med.dosagem_padrao}
-                </Text>
-                {med.contra_indicacoes ? (
-                  <Text style={styles.itemObs}>{med.contra_indicacoes}</Text>
-                ) : null}
+                <Text style={styles.itemSub}>{med.dosagem_padrao}</Text>
               </View>
             ))
           ))}
@@ -219,7 +197,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#0F2C59',
   },
   subTabText: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '700',
     color: '#475569',
   },
@@ -229,7 +207,7 @@ const styles = StyleSheet.create({
   listContent: {
     padding: 14,
     gap: 10,
-    paddingBottom: 30,
+    paddingBottom: 24,
   },
   emptyText: {
     textAlign: 'center',
@@ -239,8 +217,8 @@ const styles = StyleSheet.create({
   },
   itemCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 12,
-    padding: 14,
+    borderRadius: 10,
+    padding: 13,
     borderWidth: 1,
     borderColor: '#E2E8F0',
   },
@@ -260,24 +238,16 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '600',
     color: '#334155',
-    marginTop: 4,
+    marginTop: 3,
   },
   itemSub: {
     fontSize: 12,
     color: '#64748B',
-    marginTop: 3,
-  },
-  itemObs: {
-    fontSize: 12,
-    color: '#475569',
-    marginTop: 6,
-    paddingTop: 6,
-    borderTopWidth: 1,
-    borderColor: '#F1F5F9',
+    marginTop: 2,
   },
   syncBadge: {
     paddingHorizontal: 8,
-    paddingVertical: 3,
+    paddingVertical: 2,
     borderRadius: 999,
   },
   badgePending: { backgroundColor: '#FEF3C7' },
