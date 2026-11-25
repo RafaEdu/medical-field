@@ -1,0 +1,262 @@
+{
+  "info": {
+    "name": "MedicalField — APIs (Core Java, Docs Python, Logs Node)",
+    "description": "Collection oficial do projeto MedicalField (UNIVATES — 4815206 Arquiteturas de Software). Execute primeiro 'Auth > Login' para preencher automaticamente a variável {{token}}.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "url_core", "value": "http://177.44.248.55/api/core" },
+    { "key": "url_docs", "value": "http://177.44.248.55/api/docs" },
+    { "key": "url_logs", "value": "http://177.44.248.55/api/logs" },
+    { "key": "token", "value": "" },
+    { "key": "pessoa_id", "value": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb1" },
+    { "key": "prontuario_id", "value": "cccccccc-cccc-4ccc-8ccc-ccccccccccc1" },
+    { "key": "atendimento_id", "value": "dddddddd-dddd-4ddd-8ddd-ddddddddddd1" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      { "key": "token", "value": "{{token}}", "type": "string" }
+    ]
+  },
+  "item": [
+    {
+      "name": "0. Healthchecks (Públicas)",
+      "item": [
+        {
+          "name": "Core Java — Health",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{url_core}}/health"
+          }
+        },
+        {
+          "name": "Docs Python — Health",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{url_docs}}/health"
+          }
+        },
+        {
+          "name": "Logs Node — Health",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{url_logs}}/health"
+          }
+        }
+      ]
+    },
+    {
+      "name": "1. Autenticação (API Core Java)",
+      "item": [
+        {
+          "name": "Login (CRM-RS12345) — Salva {{token}}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "if (json.token) {",
+                  "  pm.collectionVariables.set('token', json.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"registro\": \"CRM-RS12345\",\n  \"senha\": \"123456\"\n}"
+            },
+            "url": "{{url_core}}/auth/login"
+          }
+        },
+        {
+          "name": "Profissional Autenticado (/auth/me)",
+          "request": {
+            "method": "GET",
+            "url": "{{url_core}}/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. API 1 — Core Clínico e Sync (Java)",
+      "item": [
+        {
+          "name": "Listar Medicamentos",
+          "request": {
+            "method": "GET",
+            "url": "{{url_core}}/medicamento"
+          }
+        },
+        {
+          "name": "Cadastrar Medicamento",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Ondansetrona 4mg/2mL\",\n  \"principio_ativo\": \"Cloridrato de Ondansetrona\",\n  \"dosagem_padrao\": \"4 mg IV lento\",\n  \"contra_indicacoes\": \"Hipersensibilidade e prolongamento congênito do intervalo QT.\"\n}"
+            },
+            "url": "{{url_core}}/medicamento"
+          }
+        },
+        {
+          "name": "Listar Pessoas",
+          "request": {
+            "method": "GET",
+            "url": "{{url_core}}/pessoa"
+          }
+        },
+        {
+          "name": "Criar / Mesclar Pessoa (Idempotente)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"550e8400-e29b-41d4-a716-446655440001\",\n  \"nome\": \"Maria Clara Souza\",\n  \"cpf\": \"987.654.321-11\",\n  \"data_nascimento\": \"1992-08-14\",\n  \"email_contato\": \"maria.clara@example.com\",\n  \"telefone_contato\": \"(51) 99888-7766\",\n  \"updated_at\": \"2026-11-24T22:00:00Z\"\n}"
+            },
+            "url": "{{url_core}}/pessoa"
+          }
+        },
+        {
+          "name": "Listar Prontuários",
+          "request": {
+            "method": "GET",
+            "url": "{{url_core}}/prontuario"
+          }
+        },
+        {
+          "name": "Buscar Prontuário por ID",
+          "request": {
+            "method": "GET",
+            "url": "{{url_core}}/prontuario/{{prontuario_id}}"
+          }
+        },
+        {
+          "name": "Criar / Mesclar Prontuário (Idempotente)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"550e8400-e29b-41d4-a716-446655440002\",\n  \"pessoa_id\": \"550e8400-e29b-41d4-a716-446655440001\",\n  \"tipo_sanguineo\": \"A+\",\n  \"alergias\": \"Dipirona\",\n  \"historico_clinico\": \"Asma leve controlada.\",\n  \"updated_at\": \"2026-11-24T22:00:01Z\"\n}"
+            },
+            "url": "{{url_core}}/prontuario"
+          }
+        },
+        {
+          "name": "Listar Atendimentos",
+          "request": {
+            "method": "GET",
+            "url": "{{url_core}}/atendimento"
+          }
+        },
+        {
+          "name": "Buscar Atendimentos por Prontuário/Pessoa/ID",
+          "request": {
+            "method": "GET",
+            "url": "{{url_core}}/atendimento/{{prontuario_id}}"
+          }
+        },
+        {
+          "name": "Registrar / Mesclar Atendimento",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"550e8400-e29b-41d4-a716-446655440003\",\n  \"prontuario_id\": \"{{prontuario_id}}\",\n  \"escala_glasgow\": 14,\n  \"protocolo_triagem\": \"MANCHESTER - AMARELO (Urgente)\",\n  \"sinais_vitais\": {\n    \"pressao_arterial\": \"130/85 mmHg\",\n    \"frequencia_cardiaca\": 95,\n    \"saturacao_o2\": 97,\n    \"temperatura\": 36.7\n  },\n  \"medicamentos_aplicados\": [\n    { \"nome\": \"Soro Fisiológico 0,9% 500mL\", \"dosagem\": \"500 mL IV\" }\n  ],\n  \"observacoes\": \"Atendimento registrado via Postman.\",\n  \"data_atendimento\": \"2026-11-24T22:05:00Z\",\n  \"updated_at\": \"2026-11-24T22:05:00Z\"\n}"
+            },
+            "url": "{{url_core}}/atendimento"
+          }
+        },
+        {
+          "name": "Sync Pull (Snapshot Completo Mobile)",
+          "request": {
+            "method": "GET",
+            "url": "{{url_core}}/sync/pull"
+          }
+        },
+        {
+          "name": "Sync Push Transacional (Pacote Offline)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pessoas\": [\n    {\n      \"id\": \"550e8400-e29b-41d4-a716-446655440011\",\n      \"nome\": \"Carlos Henrique Mendes\",\n      \"cpf\": \"456.789.123-44\",\n      \"data_nascimento\": \"1980-03-10\",\n      \"email_contato\": \"carlos.mendes@example.com\",\n      \"telefone_contato\": \"(51) 99111-2233\",\n      \"updated_at\": \"2026-11-24T22:10:00Z\"\n    }\n  ],\n  \"prontuarios\": [\n    {\n      \"id\": \"550e8400-e29b-41d4-a716-446655440012\",\n      \"pessoa_id\": \"550e8400-e29b-41d4-a716-446655440011\",\n      \"tipo_sanguineo\": \"B+\",\n      \"alergias\": \"Nenhuma\",\n      \"historico_clinico\": \"Sem comorbidades.\",\n      \"updated_at\": \"2026-11-24T22:10:01Z\"\n    }\n  ],\n  \"atendimentos\": [\n    {\n      \"id\": \"550e8400-e29b-41d4-a716-446655440013\",\n      \"prontuario_id\": \"550e8400-e29b-41d4-a716-446655440012\",\n      \"escala_glasgow\": 15,\n      \"protocolo_triagem\": \"START - VERDE (Leve)\",\n      \"sinais_vitais\": { \"pressao_arterial\": \"120/80 mmHg\", \"frequencia_cardiaca\": 78, \"saturacao_o2\": 99 },\n      \"medicamentos_aplicados\": [],\n      \"observacoes\": \"Pacote offline sincronizado em lote transacional.\",\n      \"data_atendimento\": \"2026-11-24T22:10:02Z\",\n      \"updated_at\": \"2026-11-24T22:10:02Z\"\n    }\n  ]\n}"
+            },
+            "url": "{{url_core}}/sync"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. API 2 — Documentos PDF e E-mail (Python)",
+      "item": [
+        {
+          "name": "Gerar / Baixar Ficha de Atendimento PDF",
+          "request": {
+            "method": "GET",
+            "url": "{{url_docs}}/atendimento/{{atendimento_id}}/pdf"
+          }
+        },
+        {
+          "name": "Enviar Ficha PDF por E-mail",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email_destino\": \"rafael.dreissig@universo.univates.br\"\n}"
+            },
+            "url": "{{url_docs}}/atendimento/{{atendimento_id}}/email"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. API 3 — Auditoria LGPD e Logs Offline (Node.js)",
+      "item": [
+        {
+          "name": "Listar Logs LGPD (Todos)",
+          "request": {
+            "method": "GET",
+            "url": "{{url_logs}}/log?limit=50"
+          }
+        },
+        {
+          "name": "Listar Logs LGPD (Somente OFFLINE)",
+          "request": {
+            "method": "GET",
+            "url": "{{url_logs}}/log?origem=OFFLINE&limit=50"
+          }
+        },
+        {
+          "name": "Ingerir Lote de Logs Offline",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "[\n  {\n    \"metodo_http\": \"POST\",\n    \"rota\": \"/offline/pessoa\",\n    \"status_code\": 201,\n    \"tempo_processamento_ms\": 5\n  },\n  {\n    \"metodo_http\": \"POST\",\n    \"rota\": \"/offline/atendimento\",\n    \"status_code\": 201,\n    \"tempo_processamento_ms\": 8\n  }\n]"
+            },
+            "url": "{{url_logs}}/log"
+          }
+        }
+      ]
+    }
+  ]
+}
