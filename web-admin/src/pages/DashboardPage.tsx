@@ -4,14 +4,13 @@ import {
   FileHeart,
   Pill,
   RefreshCw,
-  Server,
   ShieldCheck,
   Users,
 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { coreApi, healthApi, logsApi } from '../services/api';
-import type { Atendimento, ServiceHealth } from '../types/models';
+import { coreApi, logsApi } from '../services/api';
+import type { Atendimento } from '../types/models';
 import {
   extractErrorMessage,
   formatDateTime,
@@ -29,24 +28,18 @@ export function DashboardPage() {
     logs: 0,
   });
   const [recentAtendimentos, setRecentAtendimentos] = useState<Atendimento[]>([]);
-  const [health, setHealth] = useState<{
-    core: ServiceHealth | null;
-    docs: ServiceHealth | null;
-    logs: ServiceHealth | null;
-  } | null>(null);
 
   const loadDashboard = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const [meds, pessoas, prontuarios, atendimentos, logsRes, healthRes] =
+      const [meds, pessoas, prontuarios, atendimentos, logsRes] =
         await Promise.all([
           coreApi.listMedicamentos(),
           coreApi.listPessoas(),
           coreApi.listProntuarios(),
           coreApi.listAtendimentos(),
           logsApi.listLogs({ limit: 5 }),
-          healthApi.checkAll(),
         ]);
 
       setCounts({
@@ -57,9 +50,8 @@ export function DashboardPage() {
         logs: logsRes.total,
       });
       setRecentAtendimentos(atendimentos.slice(0, 5));
-      setHealth(healthRes);
     } catch (err) {
-      setError(extractErrorMessage(err, 'Erro ao carregar dados do painel.'));
+      setError(extractErrorMessage(err, 'Erro ao carregar dados.'));
     } finally {
       setLoading(false);
     }
@@ -71,34 +63,6 @@ export function DashboardPage() {
 
   return (
     <div>
-      <div className="toolbar">
-        <div className="toolbar-group">
-          <span className="badge badge-green">
-            <Server size={12} /> Core Java:{' '}
-            {health?.core?.status ?? (loading ? '...' : 'offline')}
-          </span>
-          <span className="badge badge-green">
-            <Server size={12} /> Docs Python:{' '}
-            {health?.docs?.status ?? (loading ? '...' : 'offline')}
-            {health?.docs?.smtp_configured ? ' (SMTP OK)' : ''}
-          </span>
-          <span className="badge badge-green">
-            <Server size={12} /> Logs Node:{' '}
-            {health?.logs?.status ?? (loading ? '...' : 'offline')}
-          </span>
-        </div>
-
-        <button
-          type="button"
-          className="btn btn-secondary"
-          onClick={loadDashboard}
-          disabled={loading}
-        >
-          <RefreshCw size={15} />
-          <span>{loading ? 'Atualizando...' : 'Atualizar Painel'}</span>
-        </button>
-      </div>
-
       {error && (
         <div className="alert alert-error">
           <AlertCircle size={17} />
@@ -149,7 +113,7 @@ export function DashboardPage() {
 
         <Link to="/auditoria" className="kpi-card">
           <div>
-            <div className="kpi-label">Logs LGPD</div>
+            <div className="kpi-label">Auditoria</div>
             <div className="kpi-value">{counts.logs}</div>
           </div>
           <div className="kpi-icon">
@@ -160,17 +124,28 @@ export function DashboardPage() {
 
       <div className="card">
         <div className="toolbar" style={{ marginBottom: 12 }}>
-          <h2 style={{ margin: 0, fontSize: '1.02rem', color: '#0f2c59' }}>
-            Últimos Atendimentos Registrados
+          <h2 style={{ margin: 0, fontSize: '1rem', color: '#0f2c59' }}>
+            Últimos Atendimentos
           </h2>
-          <Link to="/atendimentos" className="btn btn-secondary btn-sm">
-            Ver todos os atendimentos
-          </Link>
+          <div className="toolbar-group">
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={loadDashboard}
+              disabled={loading}
+            >
+              <RefreshCw size={14} />
+              <span>{loading ? 'Atualizando...' : 'Atualizar'}</span>
+            </button>
+            <Link to="/atendimentos" className="btn btn-secondary btn-sm">
+              Ver todos
+            </Link>
+          </div>
         </div>
 
         {recentAtendimentos.length === 0 ? (
           <div className="empty-state">
-            {loading ? 'Carregando atendimentos...' : 'Nenhum atendimento registrado.'}
+            {loading ? 'Carregando...' : 'Nenhum atendimento registrado.'}
           </div>
         ) : (
           <div className="table-wrap">

@@ -2,7 +2,6 @@ import {
   AlertCircle,
   Download,
   Eye,
-  FileHeart,
   RefreshCw,
   Search,
   X,
@@ -74,29 +73,24 @@ export function ProntuariosPage() {
   return (
     <div>
       <div className="toolbar">
-        <div className="toolbar-group">
-          <div style={{ position: 'relative' }}>
-            <Search
-              size={15}
-              style={{
-                position: 'absolute',
-                left: 10,
-                top: '50%',
-                transform: 'translateY(-50%)',
-                color: '#64748b',
-              }}
-            />
-            <input
-              className="input"
-              style={{ paddingLeft: 32, minWidth: 260 }}
-              placeholder="Buscar paciente, CPF, alergia ou tipo..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
-          </div>
-          <span className="badge badge-blue">
-            <FileHeart size={13} /> {filtered.length} prontuário(s)
-          </span>
+        <div style={{ position: 'relative' }}>
+          <Search
+            size={15}
+            style={{
+              position: 'absolute',
+              left: 10,
+              top: '50%',
+              transform: 'translateY(-50%)',
+              color: '#64748b',
+            }}
+          />
+          <input
+            className="input"
+            style={{ paddingLeft: 32, minWidth: 250 }}
+            placeholder="Buscar paciente, CPF ou alergia..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
         </div>
 
         <button
@@ -106,7 +100,7 @@ export function ProntuariosPage() {
           disabled={loading}
         >
           <RefreshCw size={15} />
-          <span>{loading ? 'Atualizando...' : 'Atualizar Lista'}</span>
+          <span>{loading ? 'Atualizando...' : 'Atualizar'}</span>
         </button>
       </div>
 
@@ -120,7 +114,7 @@ export function ProntuariosPage() {
       <div className="card">
         {filtered.length === 0 ? (
           <div className="empty-state">
-            {loading ? 'Carregando prontuários...' : 'Nenhum prontuário encontrado.'}
+            {loading ? 'Carregando...' : 'Nenhum prontuário encontrado.'}
           </div>
         ) : (
           <div className="table-wrap">
@@ -131,7 +125,7 @@ export function ProntuariosPage() {
                   <th>Tipo Sanguíneo</th>
                   <th>Alergias</th>
                   <th>Histórico Clínico</th>
-                  <th>Atualizado em</th>
+                  <th>Atualizado</th>
                   <th>Ações</th>
                 </tr>
               </thead>
@@ -143,12 +137,12 @@ export function ProntuariosPage() {
                         {item.pessoa_nome ?? '—'}
                       </div>
                       <div className="mono" style={{ fontSize: '0.75rem', color: '#64748b' }}>
-                        CPF: {item.pessoa_cpf ?? '—'}
+                        {item.pessoa_cpf ?? '—'}
                       </div>
                     </td>
                     <td>
                       <span className="badge badge-red">
-                        {item.tipo_sanguineo || 'N/I'}
+                        {item.tipo_sanguineo || '—'}
                       </span>
                     </td>
                     <td style={{ maxWidth: 220 }}>
@@ -173,7 +167,7 @@ export function ProntuariosPage() {
                         onClick={() => openDetail(item)}
                       >
                         <Eye size={14} />
-                        <span>Detalhar</span>
+                        <span>Detalhes</span>
                       </button>
                     </td>
                   </tr>
@@ -188,7 +182,7 @@ export function ProntuariosPage() {
         <div className="modal-backdrop" onClick={() => setSelected(null)}>
           <div className="modal" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
-              <h3>Prontuário — {selected.pessoa_nome}</h3>
+              <h3>{selected.pessoa_nome}</h3>
               <button
                 type="button"
                 className="btn btn-secondary btn-sm"
@@ -208,13 +202,13 @@ export function ProntuariosPage() {
                 <div className="detail-box">
                   <div className="detail-label">Tipo Sanguíneo</div>
                   <div className="detail-value">
-                    {selected.tipo_sanguineo || 'Não informado'}
+                    {selected.tipo_sanguineo || '—'}
                   </div>
                 </div>
                 <div className="detail-box">
-                  <div className="detail-label">E-mail de Contato</div>
+                  <div className="detail-label">E-mail</div>
                   <div className="detail-value">
-                    {selected.pessoa_email || 'Não informado'}
+                    {selected.pessoa_email || '—'}
                   </div>
                 </div>
               </div>
@@ -228,31 +222,31 @@ export function ProntuariosPage() {
                 }}
               >
                 <div className="detail-label" style={{ color: '#b91c1c' }}>
-                  Alergias Conhecidas
+                  Alergias
                 </div>
                 <div className="detail-value" style={{ color: '#991b1b' }}>
-                  {selected.alergias || 'Nenhuma alergia registrada.'}
+                  {selected.alergias || 'Nenhuma'}
                 </div>
               </div>
 
               <div className="detail-box" style={{ marginBottom: 18 }}>
                 <div className="detail-label">Histórico Clínico</div>
                 <div className="detail-value" style={{ fontWeight: 400 }}>
-                  {selected.historico_clinico || 'Sem histórico registrado.'}
+                  {selected.historico_clinico || '—'}
                 </div>
               </div>
 
               <h4 style={{ margin: '0 0 10px', color: '#0f2c59' }}>
-                Atendimentos Vinculados ({linkedAtendimentos.length})
+                Atendimentos ({linkedAtendimentos.length})
               </h4>
 
               {loadingDetails ? (
                 <div className="empty-state" style={{ padding: 16 }}>
-                  Carregando atendimentos...
+                  Carregando...
                 </div>
               ) : linkedAtendimentos.length === 0 ? (
                 <div className="empty-state" style={{ padding: 16 }}>
-                  Nenhum atendimento vinculado a este prontuário.
+                  Nenhum atendimento vinculado.
                 </div>
               ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>

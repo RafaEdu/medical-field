@@ -2,7 +2,6 @@ import {
   AlertCircle,
   RefreshCw,
   Search,
-  ShieldCheck,
   Wifi,
   WifiOff,
 } from 'lucide-react';
@@ -35,7 +34,7 @@ export function AuditoriaPage() {
       setLogs(res.rows);
       setTotal(res.total);
     } catch (err) {
-      setError(extractErrorMessage(err, 'Erro ao carregar logs de auditoria LGPD.'));
+      setError(extractErrorMessage(err, 'Erro ao carregar registros.'));
     } finally {
       setLoading(false);
     }
@@ -57,8 +56,8 @@ export function AuditoriaPage() {
             }
           >
             <option value="">Todas as origens</option>
-            <option value="ONLINE">Somente ONLINE (APIs)</option>
-            <option value="OFFLINE">Somente OFFLINE (Sync Mobile)</option>
+            <option value="ONLINE">Online</option>
+            <option value="OFFLINE">Offline</option>
           </select>
 
           <div style={{ position: 'relative' }}>
@@ -74,16 +73,14 @@ export function AuditoriaPage() {
             />
             <input
               className="input"
-              style={{ paddingLeft: 32, minWidth: 240 }}
-              placeholder="Filtrar por rota (ex: /api/docs)..."
+              style={{ paddingLeft: 32, minWidth: 220 }}
+              placeholder="Filtrar rota..."
               value={rotaFilter}
               onChange={(e) => setRotaFilter(e.target.value)}
             />
           </div>
 
-          <span className="badge badge-blue">
-            <ShieldCheck size={13} /> {total} registro(s) auditado(s)
-          </span>
+          <span className="badge badge-gray">{total} registros</span>
         </div>
 
         <button
@@ -93,7 +90,7 @@ export function AuditoriaPage() {
           disabled={loading}
         >
           <RefreshCw size={15} />
-          <span>{loading ? 'Atualizando...' : 'Atualizar Logs'}</span>
+          <span>{loading ? 'Atualizando...' : 'Atualizar'}</span>
         </button>
       </div>
 
@@ -107,7 +104,7 @@ export function AuditoriaPage() {
       <div className="card">
         {logs.length === 0 ? (
           <div className="empty-state">
-            {loading ? 'Carregando trilha de auditoria...' : 'Nenhum log encontrado.'}
+            {loading ? 'Carregando...' : 'Nenhum registro encontrado.'}
           </div>
         ) : (
           <div className="table-wrap">
@@ -120,7 +117,7 @@ export function AuditoriaPage() {
                   <th>Rota</th>
                   <th>Status</th>
                   <th>Tempo</th>
-                  <th>IP Cliente</th>
+                  <th>IP</th>
                   <th>Profissional</th>
                 </tr>
               </thead>
@@ -171,7 +168,7 @@ export function AuditoriaPage() {
                           {log.profissional_id.slice(0, 8)}...
                         </span>
                       ) : (
-                        <span style={{ color: '#94a3b8' }}>Anônimo</span>
+                        <span style={{ color: '#94a3b8' }}>—</span>
                       )}
                     </td>
                   </tr>

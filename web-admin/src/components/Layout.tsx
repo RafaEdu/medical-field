@@ -10,36 +10,18 @@ import {
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
-const PAGE_TITLES: Record<string, { title: string; subtitle: string }> = {
-  '/': {
-    title: 'Painel de Controle',
-    subtitle: 'Visão geral dos registros clínicos e status das 3 APIs autônomas',
-  },
-  '/cadastros': {
-    title: 'Cadastros de Apoio',
-    subtitle: 'Base de medicamentos de emergência e pacientes cadastrados',
-  },
-  '/prontuarios': {
-    title: 'Prontuários Clínicos',
-    subtitle: 'Histórico, alergias, tipo sanguíneo e atendimentos por paciente',
-  },
-  '/atendimentos': {
-    title: 'Atendimentos de Emergência',
-    subtitle: 'Ocorrências sincronizadas, geração de Ficha PDF e envio por e-mail',
-  },
-  '/auditoria': {
-    title: 'Auditoria LGPD',
-    subtitle: 'Trilha de requisições das 3 APIs (Online e logs sincronizados Offline)',
-  },
+const PAGE_TITLES: Record<string, string> = {
+  '/': 'Início',
+  '/cadastros': 'Cadastros',
+  '/prontuarios': 'Prontuários',
+  '/atendimentos': 'Atendimentos',
+  '/auditoria': 'Auditoria',
 };
 
 export function Layout() {
   const { user, logout } = useAuth();
   const location = useLocation();
-  const meta = PAGE_TITLES[location.pathname] ?? {
-    title: 'MedicalField Admin',
-    subtitle: 'Prontuário Médico de Emergência',
-  };
+  const title = PAGE_TITLES[location.pathname] ?? 'MedicalField';
 
   return (
     <div className="app-shell">
@@ -48,10 +30,7 @@ export function Layout() {
           <div className="brand-icon">
             <Activity size={20} />
           </div>
-          <div>
-            <div className="brand-title">MedicalField</div>
-            <div className="brand-sub">Portal Administrativo</div>
-          </div>
+          <div className="brand-title">MedicalField</div>
         </div>
 
         <nav className="nav-list">
@@ -61,7 +40,7 @@ export function Layout() {
             className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}
           >
             <LayoutDashboard size={18} />
-            <span>Visão Geral</span>
+            <span>Início</span>
           </NavLink>
           <NavLink
             to="/cadastros"
@@ -89,7 +68,7 @@ export function Layout() {
             className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}
           >
             <ShieldCheck size={18} />
-            <span>Auditoria LGPD</span>
+            <span>Auditoria</span>
           </NavLink>
         </nav>
 
@@ -108,18 +87,14 @@ export function Layout() {
             onClick={logout}
           >
             <LogOut size={16} />
-            <span>Sair do Portal</span>
+            <span>Sair</span>
           </button>
         </div>
       </aside>
 
       <div className="main-area">
         <header className="topbar">
-          <div>
-            <h1 className="topbar-title">{meta.title}</h1>
-            <div className="topbar-sub">{meta.subtitle}</div>
-          </div>
-          <span className="badge badge-blue">UNIVATES • Offline-First EHR</span>
+          <h1 className="topbar-title">{title}</h1>
         </header>
 
         <main className="content-container">

@@ -1,7 +1,6 @@
 import {
   AlertCircle,
   CheckCircle2,
-  ClipboardList,
   Download,
   Eye,
   Mail,
@@ -18,6 +17,14 @@ import {
   formatDateTime,
   getTriageBadgeClass,
 } from '../utils/format';
+
+const VITAL_LABELS: Record<string, string> = {
+  pa: 'PA',
+  fc: 'FC (bpm)',
+  fr: 'FR (irpm)',
+  spo2: 'SpO2 (%)',
+  temperatura: 'Temp. (°C)',
+};
 
 export function AtendimentosPage() {
   const [atendimentos, setAtendimentos] = useState<Atendimento[]>([]);
@@ -69,11 +76,9 @@ export function AtendimentosPage() {
     setDownloadingId(atendimento.id);
     try {
       await docsApi.downloadFichaPdf(atendimento.id);
-      setSuccess(
-        `Ficha PDF de ${atendimento.pessoa_nome ?? atendimento.id} baixada com sucesso.`
-      );
+      setSuccess('PDF baixado.');
     } catch (err) {
-      setError(extractErrorMessage(err, 'Falha ao baixar a Ficha PDF.'));
+      setError(extractErrorMessage(err, 'Falha ao baixar PDF.'));
     } finally {
       setDownloadingId(null);
     }
@@ -94,12 +99,10 @@ export function AtendimentosPage() {
     setSuccess(null);
     try {
       const res = await docsApi.enviarFichaEmail(emailTarget.id, emailInput);
-      setSuccess(
-        `Ficha "${res.filename}" enviada com sucesso para ${res.email_destino}!`
-      );
+      setSuccess(`E-mail enviado para ${res.email_destino}.`);
       setEmailTarget(null);
     } catch (err) {
-      setError(extractErrorMessage(err, 'Erro ao enviar Ficha por e-mail.'));
+      setError(extractErrorMessage(err, 'Erro ao enviar e-mail.'));
     } finally {
       setSendingEmail(false);
     }
@@ -108,29 +111,24 @@ export function AtendimentosPage() {
   return (
     <div>
       <div className="toolbar">
-        <div className="toolbar-group">
-          <div style={{ position: 'relative' }}>
-            <Search
-              size={15}
-              style={{
-                position: 'absolute',
-                left: 10,
-                top: '50%',
-                transform: 'translateY(-50%)',
-                color: '#64748b',
-              }}
-            />
-            <input
-              className="input"
-              style={{ paddingLeft: 32, minWidth: 270 }}
-              placeholder="Buscar paciente, triagem ou profissional..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
-          </div>
-          <span className="badge badge-blue">
-            <ClipboardList size={13} /> {filtered.length} atendimento(s)
-          </span>
+        <div style={{ position: 'relative' }}>
+          <Search
+            size={15}
+            style={{
+              position: 'absolute',
+              left: 10,
+              top: '50%',
+              transform: 'translateY(-50%)',
+              color: '#64748b',
+            }}
+          />
+          <input
+            className="input"
+            style={{ paddingLeft: 32, minWidth: 260 }}
+            placeholder="Buscar paciente, triagem ou profissional..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
         </div>
 
         <button
@@ -140,7 +138,7 @@ export function AtendimentosPage() {
           disabled={loading}
         >
           <RefreshCw size={15} />
-          <span>{loading ? 'Atualizando...' : 'Atualizar Atendimentos'}</span>
+          <span>{loading ? 'Atualizando...' : 'Atualizar'}</span>
         </button>
       </div>
 
@@ -161,9 +159,7 @@ export function AtendimentosPage() {
       <div className="card">
         {filtered.length === 0 ? (
           <div className="empty-state">
-            {loading
-              ? 'Carregando atendimentos...'
-              : 'Nenhum atendimento registrado.'}
+            {loading ? 'Carregando...' : 'Nenhum atendimento registrado.'}
           </div>
         ) : (
           <div className="table-wrap">
@@ -172,10 +168,10 @@ export function AtendimentosPage() {
                 <tr>
                   <th>Data / Hora</th>
                   <th>Paciente</th>
-                  <th>Protocolo Triagem</th>
+                  <th>Triagem</th>
                   <th>Glasgow</th>
                   <th>Profissional</th>
-                  <th>Ações (Ficha Clínica)</th>
+                  <th>Ações</th>
                 </tr>
               </thead>
               <tbody>
@@ -199,10 +195,7 @@ export function AtendimentosPage() {
                     </td>
                     <td>
                       <div style={{ fontWeight: 700 }}>
-                        {item.escala_glasgow} / 15
-                      </div>
-                      <div style={{ fontSize: '0.73rem', color: '#64748b' }}>
-                        {item.nivel_glasgow ?? ''}
+                        {item.escala_glasgow}/15
                       </div>
                     </td>
                     <td>
@@ -231,7 +224,7 @@ export function AtendimentosPage() {
                         >
                           <Download size={14} />
                           <span>
-                            {downloadingId === item.id ? 'Gerando...' : 'Baixar PDF'}
+                            {downloadingId === item.id ? 'Gerando...' : 'PDF'}
                           </span>
                         </button>
                         <button
@@ -240,7 +233,7 @@ export function AtendimentosPage() {
                           onClick={() => openEmailModal(item)}
                         >
                           <Mail size={14} />
-                          <span>Enviar E-mail</span>
+                          <span>E-mail</span>
                         </button>
                       </div>
                     </td>
@@ -252,12 +245,11 @@ export function AtendimentosPage() {
         )}
       </div>
 
-      {/* Modal de Detalhes Clínicos */}
       {detailTarget && (
         <div className="modal-backdrop" onClick={() => setDetailTarget(null)}>
           <div className="modal" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
-              <h3>Detalhes do Atendimento</h3>
+              <h3>Atendimento — {detailTarget.pessoa_nome ?? '—'}</h3>
               <button
                 type="button"
                 className="btn btn-secondary btn-sm"
@@ -269,9 +261,9 @@ export function AtendimentosPage() {
             <div className="modal-body">
               <div className="detail-grid">
                 <div className="detail-box">
-                  <div className="detail-label">Paciente</div>
+                  <div className="detail-label">Data / Hora</div>
                   <div className="detail-value">
-                    {detailTarget.pessoa_nome ?? '—'}
+                    {formatDateTime(detailTarget.data_atendimento)}
                   </div>
                 </div>
                 <div className="detail-box">
@@ -283,9 +275,9 @@ export function AtendimentosPage() {
                   </div>
                 </div>
                 <div className="detail-box">
-                  <div className="detail-label">Escala de Glasgow</div>
+                  <div className="detail-label">Glasgow</div>
                   <div className="detail-value">
-                    {detailTarget.escala_glasgow}/15 ({detailTarget.nivel_glasgow})
+                    {detailTarget.escala_glasgow}/15
                   </div>
                 </div>
                 <div className="detail-box">
@@ -301,11 +293,13 @@ export function AtendimentosPage() {
               </h4>
               <div className="detail-grid">
                 {Object.keys(detailTarget.sinais_vitais ?? {}).length === 0 ? (
-                  <div className="detail-box">Nenhum sinal vital informado.</div>
+                  <div className="detail-box">—</div>
                 ) : (
                   Object.entries(detailTarget.sinais_vitais).map(([k, v]) => (
                     <div key={k} className="detail-box">
-                      <div className="detail-label">{k.replace(/_/g, ' ')}</div>
+                      <div className="detail-label">
+                        {VITAL_LABELS[k] ?? k.replace(/_/g, ' ')}
+                      </div>
                       <div className="detail-value">{String(v)}</div>
                     </div>
                   ))
@@ -313,11 +307,11 @@ export function AtendimentosPage() {
               </div>
 
               <h4 style={{ margin: '10px 0 8px', color: '#0f2c59' }}>
-                Medicamentos Administrados
+                Medicamentos
               </h4>
               {(detailTarget.medicamentos_aplicados ?? []).length === 0 ? (
                 <div className="detail-box" style={{ marginBottom: 14 }}>
-                  Nenhum medicamento aplicado.
+                  Nenhum
                 </div>
               ) : (
                 <div
@@ -339,11 +333,11 @@ export function AtendimentosPage() {
               )}
 
               <h4 style={{ margin: '10px 0 8px', color: '#0f2c59' }}>
-                Observações Clínicas
+                Observações
               </h4>
               <div className="detail-box">
                 <div className="detail-value" style={{ fontWeight: 400 }}>
-                  {detailTarget.observacoes || 'Sem observações registradas.'}
+                  {detailTarget.observacoes || '—'}
                 </div>
               </div>
             </div>
@@ -354,7 +348,7 @@ export function AtendimentosPage() {
                 onClick={() => handleDownloadPdf(detailTarget)}
               >
                 <Download size={15} />
-                <span>Baixar Ficha PDF</span>
+                <span>PDF</span>
               </button>
               <button
                 type="button"
@@ -366,7 +360,7 @@ export function AtendimentosPage() {
                 }}
               >
                 <Mail size={15} />
-                <span>Enviar por E-mail</span>
+                <span>E-mail</span>
               </button>
               <button
                 type="button"
@@ -380,16 +374,15 @@ export function AtendimentosPage() {
         </div>
       )}
 
-      {/* Modal de Envio de E-mail */}
       {emailTarget && (
         <div className="modal-backdrop" onClick={() => setEmailTarget(null)}>
           <div
             className="modal"
-            style={{ maxWidth: 480 }}
+            style={{ maxWidth: 440 }}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="modal-header">
-              <h3>Enviar Ficha de Atendimento por E-mail</h3>
+              <h3>Enviar Ficha por E-mail</h3>
               <button
                 type="button"
                 className="btn btn-secondary btn-sm"
@@ -400,14 +393,15 @@ export function AtendimentosPage() {
             </div>
             <form onSubmit={handleSendEmail}>
               <div className="modal-body">
-                <p style={{ marginTop: 0, fontSize: '0.88rem', color: '#475569' }}>
-                  A API Python (<code>FichaAtendimentoFacade</code>) vai gerar o
-                  PDF atualizado do atendimento de{' '}
-                  <strong>{emailTarget.pessoa_nome}</strong> e enviar como anexo.
-                </p>
+                <div className="detail-box" style={{ marginBottom: 14 }}>
+                  <div className="detail-label">Paciente</div>
+                  <div className="detail-value">
+                    {emailTarget.pessoa_nome ?? '—'}
+                  </div>
+                </div>
 
-                <div className="form-field">
-                  <label htmlFor="email-destino">E-mail de Destino *</label>
+                <div className="form-field" style={{ marginBottom: 0 }}>
+                  <label htmlFor="email-destino">E-mail *</label>
                   <input
                     id="email-destino"
                     className="input"
@@ -434,7 +428,7 @@ export function AtendimentosPage() {
                   disabled={sendingEmail}
                 >
                   <Send size={15} />
-                  <span>{sendingEmail ? 'Enviando...' : 'Enviar Ficha PDF'}</span>
+                  <span>{sendingEmail ? 'Enviando...' : 'Enviar'}</span>
                 </button>
               </div>
             </form>

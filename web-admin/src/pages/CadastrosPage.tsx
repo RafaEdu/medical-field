@@ -46,7 +46,7 @@ export function CadastrosPage() {
       setMedicamentos(medsData);
       setPessoas(pessoasData);
     } catch (err) {
-      setError(extractErrorMessage(err, 'Erro ao carregar cadastros de apoio.'));
+      setError(extractErrorMessage(err, 'Erro ao carregar cadastros.'));
     } finally {
       setLoading(false);
     }
@@ -97,10 +97,10 @@ export function CadastrosPage() {
         contra_indicacoes: '',
       });
       setShowNewMed(false);
-      setSuccess('Medicamento cadastrado com sucesso.');
+      setSuccess('Medicamento cadastrado.');
       await loadData();
     } catch (err) {
-      setError(extractErrorMessage(err, 'Não foi possível cadastrar o medicamento.'));
+      setError(extractErrorMessage(err, 'Erro ao cadastrar medicamento.'));
     } finally {
       setSavingMed(false);
     }
@@ -124,7 +124,7 @@ export function CadastrosPage() {
             onClick={() => setTab('pessoas')}
           >
             <Users size={16} />
-            <span>Pessoas / Pacientes ({pessoas.length})</span>
+            <span>Pacientes ({pessoas.length})</span>
           </button>
         </div>
 
@@ -142,11 +142,11 @@ export function CadastrosPage() {
             />
             <input
               className="input"
-              style={{ paddingLeft: 32, minWidth: 230 }}
+              style={{ paddingLeft: 32, minWidth: 220 }}
               placeholder={
                 tab === 'medicamentos'
-                  ? 'Buscar medicamento ou princípio...'
-                  : 'Buscar nome, CPF ou e-mail...'
+                  ? 'Buscar medicamento...'
+                  : 'Buscar nome ou CPF...'
               }
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -194,7 +194,7 @@ export function CadastrosPage() {
         {tab === 'medicamentos' ? (
           filteredMeds.length === 0 ? (
             <div className="empty-state">
-              {loading ? 'Carregando medicamentos...' : 'Nenhum medicamento encontrado.'}
+              {loading ? 'Carregando...' : 'Nenhum medicamento encontrado.'}
             </div>
           ) : (
             <div className="table-wrap">
@@ -203,20 +203,15 @@ export function CadastrosPage() {
                   <tr>
                     <th>Medicamento</th>
                     <th>Princípio Ativo</th>
-                    <th>Dosagem Padrão</th>
+                    <th>Dosagem</th>
                     <th>Contraindicações</th>
-                    <th>Atualizado em</th>
+                    <th>Atualizado</th>
                   </tr>
                 </thead>
                 <tbody>
                   {filteredMeds.map((med) => (
                     <tr key={med.id}>
-                      <td>
-                        <div style={{ fontWeight: 600 }}>{med.nome}</div>
-                        <div className="mono" style={{ color: '#64748b', fontSize: '0.72rem' }}>
-                          {med.id}
-                        </div>
-                      </td>
+                      <td style={{ fontWeight: 600 }}>{med.nome}</td>
                       <td>{med.principio_ativo}</td>
                       <td>{med.dosagem_padrao}</td>
                       <td style={{ maxWidth: 340, color: '#475569' }}>
@@ -233,30 +228,25 @@ export function CadastrosPage() {
           )
         ) : filteredPessoas.length === 0 ? (
           <div className="empty-state">
-            {loading ? 'Carregando pacientes...' : 'Nenhuma pessoa encontrada.'}
+            {loading ? 'Carregando...' : 'Nenhum paciente encontrado.'}
           </div>
         ) : (
           <div className="table-wrap">
             <table className="table">
               <thead>
                 <tr>
-                  <th>Paciente</th>
+                  <th>Nome</th>
                   <th>CPF</th>
                   <th>Nascimento</th>
                   <th>E-mail</th>
                   <th>Telefone</th>
-                  <th>Atualizado em</th>
+                  <th>Atualizado</th>
                 </tr>
               </thead>
               <tbody>
                 {filteredPessoas.map((p) => (
                   <tr key={p.id}>
-                    <td>
-                      <div style={{ fontWeight: 600 }}>{p.nome}</div>
-                      <div className="mono" style={{ color: '#64748b', fontSize: '0.72rem' }}>
-                        {p.id}
-                      </div>
-                    </td>
+                    <td style={{ fontWeight: 600 }}>{p.nome}</td>
                     <td className="mono">{p.cpf}</td>
                     <td>{formatDateOnly(p.data_nascimento)}</td>
                     <td>{p.email_contato || '—'}</td>
@@ -276,7 +266,7 @@ export function CadastrosPage() {
         <div className="modal-backdrop" onClick={() => setShowNewMed(false)}>
           <div className="modal" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
-              <h3>Cadastrar Novo Medicamento</h3>
+              <h3>Novo Medicamento</h3>
               <button
                 type="button"
                 className="btn btn-secondary btn-sm"
@@ -288,7 +278,7 @@ export function CadastrosPage() {
             <form onSubmit={handleCreateMed}>
               <div className="modal-body">
                 <div className="form-field">
-                  <label>Nome Comercial / Apresentação *</label>
+                  <label>Nome *</label>
                   <input
                     className="input"
                     required
@@ -315,7 +305,7 @@ export function CadastrosPage() {
                   />
                 </div>
                 <div className="form-field">
-                  <label>Dosagem Padrão *</label>
+                  <label>Dosagem *</label>
                   <input
                     className="input"
                     required
@@ -334,7 +324,7 @@ export function CadastrosPage() {
                   <textarea
                     className="input"
                     rows={3}
-                    placeholder="Observações clínicas e contraindicações..."
+                    placeholder="Opcional"
                     value={medForm.contra_indicacoes}
                     onChange={(e) =>
                       setMedForm((f) => ({
@@ -358,7 +348,7 @@ export function CadastrosPage() {
                   className="btn btn-primary"
                   disabled={savingMed}
                 >
-                  {savingMed ? 'Salvando...' : 'Salvar Medicamento'}
+                  {savingMed ? 'Salvando...' : 'Salvar'}
                 </button>
               </div>
             </form>
