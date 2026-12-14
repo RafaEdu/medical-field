@@ -10,10 +10,15 @@ export type NetworkObserver = (
 ) => void;
 
 /**
- * Observer Pattern (Subject):
- * Monitora conectividade real do dispositivo via @react-native-community/netinfo
- * combinada ao switch opcional "Forçar Modo Offline" (`isOnline = netInfoConnected && !isForcedOffline`),
- * notificando todos os Observers inscritos (incluindo o SyncOutboxManager e a UI).
+ * [PADRÃO DE PROJETO: OBSERVER PATTERN — Subject / Observado]
+ * - O que faz: Mantém o estado de conectividade (`isOnline = netInfoConnected && !isForcedOffline`)
+ *   combinando o sensor real (`@react-native-community/netinfo`) com o switch "Offline" da UI.
+ * - Como funciona: Permite inscrição via `subscribe(observer)` e, em `updateStatus()`,
+ *   notifica todos os Observers sempre que há transição de rede.
+ * - Onde é acionado no projeto:
+ *   • Observers inscritos:
+ *     1) `SyncOutboxManager.ts` (`attach` -> dispara sincronização automática ao voltar online).
+ *     2) `App.tsx` (`useEffect` -> atualiza cabeçalho Online/Offline; `Switch` -> chama `setForcedOffline`).
  */
 export class NetworkMonitor {
   private observers = new Set<NetworkObserver>();

@@ -47,9 +47,16 @@ def extract_client_ip(request: Request) -> str:
 
 
 # =============================================================================
-# Chain of Responsibility (FastAPI/Starlette executa middlewares em ordem LIFO:
-# o último registrado envolve o anterior, portanto lgpd_audit_middleware envolve
-# jwt_auth_middleware e consegue auditar inclusive respostas 401!)
+# [PADRÃO DE PROJETO: CHAIN OF RESPONSIBILITY — Middlewares HTTP na API Docs Python]
+# - Como funciona (ordem LIFO do Starlette/FastAPI):
+#   • Elo externo (`lgpd_audit_middleware`): captura IP (`X-Real-IP` / `X-Forwarded-For`),
+#     mede a latência, repassa com `await call_next(request)` e grava em `audit_logs`
+#     via `repository.insert_audit_log()` (inclusive quando o elo seguinte barra com 401).
+#   • Elo interno (`jwt_auth_middleware`): valida o JWT `HS256` emitido pela API Java
+#     ou interrompe a cadeia retornando `401 Unauthorized`.
+# - Onde é acionado no outro lado do projeto:
+#   • Portal Web (`web-admin/src/services/api.ts` -> `docsApi.downloadFichaPdf` e `docsApi.enviarFichaEmail`
+#     acionados em `AtendimentosPage.tsx`), enviando o header `Authorization: Bearer <token>`.
 # =============================================================================
 
 
@@ -161,6 +168,7 @@ def health_check():
     }
 
 
+# [CLIENTE DO FACADE PATTERN]: As rotas abaixo delegam todo o fluxo ao `FichaAtendimentoFacade` (`app/facade.py`)
 @app.get("/atendimento/{atendimento_id}/pdf")
 def gerar_pdf_atendimento(
     atendimento_id: str,

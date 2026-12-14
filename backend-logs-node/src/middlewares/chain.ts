@@ -28,10 +28,14 @@ function getPathname(url: string): string {
 }
 
 /**
- * Chain of Responsibility (Fastify lifecycle hooks):
- * 1) Context & Timing Handler (onRequest)
- * 2) JWT Authentication Handler (onRequest)
- * 3) LGPD Audit Persistence Handler (onResponse)
+ * [PADRÃO DE PROJETO: CHAIN OF RESPONSIBILITY — Hooks de Ciclo de Vida Fastify (API Logs Node.js)]
+ * - Como funciona (3 elos encadeados registrados em `server.ts` -> `buildServer`):
+ *   • Elo 1 (`onRequest` — Contexto & Timing): inicia cronômetro de alta precisão e extrai IP real (`extractClientIp`).
+ *   • Elo 2 (`onRequest` — Autenticação JWT): valida o token `HS256` emitido pela API Java; se inválido, interrompe com `401`.
+ *   • Elo 3 (`onResponse` — Auditoria LGPD): calcula `tempo_processamento_ms` e persiste o acesso em `audit_logs` (`origem = 'ONLINE'`).
+ * - Onde é acionado no outro lado do projeto:
+ *   • Portal Web: `AuditoriaPage.tsx` (`web-admin/src/services/api.ts` -> `logsApi.listLogs` -> `GET /api/logs/log`).
+ *   • App Mobile: `SyncOutboxManager.ts` (`drainOutboxAndLogs` -> `apiClient.pushOfflineLogs` -> `POST /api/logs/log`).
  */
 export function registerMiddlewareChain(app: FastifyInstance): void {
   // Elo 1: Captura timestamp de início e IP real do cliente

@@ -16,9 +16,16 @@ class MissingDestinationEmailError(ValueError):
 
 class FichaAtendimentoFacade:
     """
-    Facade Pattern:
-    Unifica em uma interface simples a busca consolidada no PostgreSQL,
-    a geração do PDF da Ficha de Atendimento (ReportLab) e o envio por e-mail (SMTP).
+    [PADRÃO DE PROJETO: FACADE PATTERN — Fachada de Documentos & E-mail]
+    - O que faz: Fornece uma interface única e simples (`gerar_ficha_pdf` e `enviar_ficha_por_email`)
+      para ocultar a complexidade de três subsistemas independentes:
+      1) `AtendimentoRepository` (`app/repository.py`): busca SQL consolidada no PostgreSQL.
+      2) `FichaPdfGenerator` (`app/pdf_generator.py`): diagramação e renderização A4 em memória via ReportLab.
+      3) `EmailSenderService` (`app/email_service.py`): montagem MIME multipart e despacho SMTP TLS/SSL.
+    - Onde é acionado no projeto:
+      • Interno: Rotas FastAPI em `main.py` (`gerar_pdf_atendimento` e `enviar_email_atendimento`).
+      • Outro lado (Portal Web): Botões de "Baixar PDF" e "Enviar por E-mail" em `web-admin/src/pages/AtendimentosPage.tsx`
+        através de `docsApi.downloadFichaPdf` e `docsApi.enviarFichaEmail` (`web-admin/src/services/api.ts`).
     """
 
     def __init__(

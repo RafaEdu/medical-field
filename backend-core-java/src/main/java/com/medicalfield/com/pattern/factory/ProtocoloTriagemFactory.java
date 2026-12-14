@@ -6,9 +6,18 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Factory Method Pattern:
- * Encapsula as regras de classificação clínica dos protocolos de triagem
- * Manchester, START e Escala de Coma de Glasgow.
+ * [PADRÃO DE PROJETO: FACTORY METHOD — Fábrica de Classificação de Triagem Clínica]
+ * - O que faz: Centraliza a criação do objeto imutável `TriagemClassification`
+ *   (`protocoloFormatado`, `cor`, `prioridade` e `nivelGlasgow`).
+ * - Como funciona:
+ *   • Classifica a Escala de Coma de Glasgow (`3–8` Grave, `9–12` Moderado, `13–15` Leve).
+ *   • Se o socorrista enviar apenas o protocolo base (`"MANCHESTER"` ou `"START"`) ou vazio,
+ *     analisa automaticamente `glasgow` + sinais vitais (`spo2`, `fc`, `fr`) para fabricar a prioridade e cor.
+ * - Onde é acionado no projeto:
+ *   • Interno: `ClinicalService.java` em `salvarOuMesclarAtendimento()` (antes de persistir) e em `toAtendimentoDTO()` (ao montar resposta).
+ *   • Outro lado (Clientes):
+ *     - App Mobile: `OcorrenciaScreen.tsx` (`handleSubmit` -> `POST /api/core/atendimento`) ou lote offline (`POST /api/core/sync`).
+ *     - Portal Web: `AtendimentosPage.tsx` e `ProntuariosPage.tsx` consomem `cor_triagem`, `prioridade_triagem` e `nivel_glasgow` gerados aqui.
  */
 @Component
 public class ProtocoloTriagemFactory {

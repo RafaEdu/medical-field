@@ -9,7 +9,12 @@ class SmtpNotConfiguredError(RuntimeError):
 
 
 class EmailSenderService:
-    """Subsistema responsável pelo envio de e-mails com a Ficha de Atendimento em anexo."""
+    """
+    [SUBSISTEMA 3 DO FACADE PATTERN — Despacho de E-mail (SMTP)]
+    - O que faz: Monta o `EmailMessage` (texto + HTML + anexo PDF) e envia via `smtplib` (TLS ou SSL).
+    - Encapsulado por: `FichaAtendimentoFacade.enviar_ficha_por_email()` em `app/facade.py`,
+      acionado pelo Portal Web via `POST /api/docs/atendimento/{id}/email` (`docsApi.enviarFichaEmail`).
+    """
 
     def send_ficha_pdf(
         self,

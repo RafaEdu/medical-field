@@ -8,10 +8,16 @@ import org.springframework.stereotype.Component;
 import java.time.OffsetDateTime;
 
 /**
- * Strategy Pattern (Implementação Concreta):
- * Last-Write-Wins baseada no carimbo temporal `updated_at`.
- * Garante idempotência: se o UUID já existir no PostgreSQL, compara `updated_at`
- * e só aplica atualização quando a versão recebida é mais recente ou igual.
+ * [PADRÃO DE PROJETO: STRATEGY PATTERN — Estratégia Concreta (Last-Write-Wins)]
+ * - O que faz: Implementa `SyncMergeStrategy` comparando o timestamp `updated_at`.
+ * - Como funciona:
+ *   • Se o `UUID` (ou `CPF` de `Pessoa`) não existe no PostgreSQL -> retorna `CREATED`.
+ *   • Se já existe e o `updated_at` recebido é mais antigo que o do banco -> retorna `KEPT_SERVER`.
+ *   • Se o `updated_at` recebido é mais recente ou igual -> atualiza campos e retorna `UPDATED`.
+ * - Onde é acionado no projeto:
+ *   • Interno: Injetado pelo Spring em `ClinicalService.java` e `SyncService.java`.
+ *   • Outro lado (Mobile): O nome retornado por `getStrategyName()` (`"LAST_WRITE_WINS"`) volta no JSON de
+ *     `POST /api/core/sync` e é lido em `SyncOutboxManager.ts` (`pushRes.estrategia`).
  */
 @Component
 public class LastWriteWinsStrategy implements SyncMergeStrategy {

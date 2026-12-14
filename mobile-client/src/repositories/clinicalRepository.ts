@@ -60,8 +60,17 @@ export interface LocalStats {
 }
 
 /**
- * Repository Pattern (Mobile):
- * Isola a camada de UI do SQLite local e das chamadas HTTP (Axios).
+ * [PADRÃO DE PROJETO: REPOSITORY PATTERN — Mobile Offline-First]
+ * - O que faz: Isola as telas React Native dos detalhes de persistência no SQLite
+ *   local (`medicalfield_offline.db`) e das chamadas HTTP via `apiClient`.
+ * - Como funciona: Decide de forma transparente entre envio imediato (`ONLINE`)
+ *   ou gravação local com `synced = 0` + enfileiramento em `sync_outbox` e `logs_offline`.
+ * - Onde é acionado no projeto:
+ *   • UI Mobile: `App.tsx` (`refreshLocalData`), `OcorrenciaScreen.tsx` (`handleSubmit` -> `registrarOcorrencia`)
+ *     e `HomeSyncScreen.tsx` (`handlePull` -> `pullFromServer`).
+ *   • Observer Mobile: `SyncOutboxManager.ts` (`drainOutboxAndLogs`).
+ *   • Outro lado (Backends): Consome `GET /api/core/sync/pull` e `POST /api/core/{pessoa,prontuario,atendimento}`
+ *     na API Core Java (`SyncController.java` / `ClinicalService.java`).
  */
 export class ClinicalRepository {
   // ===================== SESSÃO OFFLINE =====================

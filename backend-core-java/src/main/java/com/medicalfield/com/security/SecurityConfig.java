@@ -32,6 +32,15 @@ public class SecurityConfig {
         this.auditLogRepository = auditLogRepository;
     }
 
+    /**
+     * [PADRÃO DE PROJETO: CHAIN OF RESPONSIBILITY — Montagem da Cadeia na API Core Java]
+     * - Ordem dos elos:
+     *   1) `LgpdAuditFilter`: envolve toda a requisição para cronometrar e gravar auditoria LGPD (mesmo em respostas 401).
+     *   2) `JwtAuthenticationFilter`: valida o token Bearer `HS256` ou interrompe a cadeia com `401 Unauthorized`.
+     *   3) Controllers REST (`/auth`, `/medicamento`, `/pessoa`, `/prontuario`, `/atendimento`, `/sync`).
+     * - Acionado por: todas as chamadas HTTP enviadas pelo Portal Web (`web-admin/src/services/api.ts`)
+     *   e pelo App Mobile (`mobile-client/src/services/apiClient.ts`) para `/api/core/*`.
+     */
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         LgpdAuditFilter lgpdAuditFilter = new LgpdAuditFilter(auditLogRepository);

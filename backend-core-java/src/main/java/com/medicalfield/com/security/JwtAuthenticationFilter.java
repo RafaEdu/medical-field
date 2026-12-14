@@ -17,8 +17,14 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Chain of Responsibility (Elo de Autenticação JWT):
- * Valida Bearer Token em todas as rotas exceto /health, /auth/login e OPTIONS.
+ * [PADRÃO DE PROJETO: CHAIN OF RESPONSIBILITY — Elo 2: Autenticação JWT (API Core Java)]
+ * - O que faz: Valida o cabeçalho `Authorization: Bearer <token>` (`HS256`) nas rotas protegidas.
+ * - Como funciona:
+ *   • Se válido: injeta `AuthenticatedProfessional` no `SecurityContextHolder` e segue a cadeia (`filterChain.doFilter`).
+ *   • Se ausente/inválido/expirado: interrompe a cadeia imediatamente com `401 Unauthorized` (`sendUnauthorized`).
+ * - Onde é acionado no outro lado do projeto:
+ *   • Token emitido em `AuthService.java` (`POST /api/core/auth/login`) e anexado pelos interceptors Axios
+ *     do Portal Web (`web-admin/src/services/api.ts`) e do App Mobile (`mobile-client/src/services/apiClient.ts`).
  */
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 

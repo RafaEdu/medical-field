@@ -20,9 +20,16 @@ export interface SyncEvent {
 export type SyncListener = (event: SyncEvent) => void;
 
 /**
- * Observer Pattern (Observer):
- * Escuta o NetworkMonitor e drena automaticamente a fila local `sync_outbox`
- * e os logs `logs_offline` assim que o dispositivo volta a ficar online.
+ * [PADRÃO DE PROJETO: OBSERVER PATTERN — Observer de Rede & Subject de Eventos de Sync]
+ * - O que faz: Escuta mudanças do `NetworkMonitor` e drena automaticamente as filas locais
+ *   `sync_outbox` e `logs_offline` na transição `Offline -> Online`.
+ * - Como funciona:
+ *   • Como Observer: em `attach()`, assina `networkMonitor.subscribe(...)` e chama `drainOutboxAndLogs('AUTO_OBSERVER')`.
+ *   • Como Subject para a UI: notifica `App.tsx` via `subscribe`/`emit` (`SYNC_STARTED`, `SYNC_COMPLETED`, `SYNC_ERROR`).
+ * - Onde aciona o outro lado do projeto:
+ *   • API 1 (Java Core): `apiClient.syncPushBatch` -> `POST /api/core/sync` (`SyncController.push` + `LastWriteWinsStrategy`).
+ *   • API 3 (Node Logs): `apiClient.pushOfflineLogs` -> `POST /api/logs/log` (`logRoutes.ts` -> `insertOfflineBatch` com `origem = 'OFFLINE'`).
+ *   • Também pode ser acionado manualmente em `HomeSyncScreen.tsx` (`handlePush`).
  */
 export class SyncOutboxManager {
   private unsubscribeNetwork: (() => void) | null = null;

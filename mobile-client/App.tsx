@@ -74,6 +74,9 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    // [OBSERVER PATTERN — Inicialização e Inscrição na UI]
+    // - Inicia o Subject (`networkMonitor`) e conecta o Observer de fila (`syncOutboxManager.attach()`).
+    // - Inscreve a interface React para reagir em tempo real às mudanças de rede e aos eventos de sync.
     networkMonitor.start();
     syncOutboxManager.attach();
 

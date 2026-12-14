@@ -81,7 +81,12 @@ def _triage_badge_colors(protocolo: str) -> tuple[colors.Color, colors.Color]:
 
 
 class FichaPdfGenerator:
-    """Subsistema responsável pela renderização em memória da Ficha de Atendimento em PDF."""
+    """
+    [SUBSISTEMA 2 DO FACADE PATTERN — Renderização de PDF (ReportLab)]
+    - O que faz: Recebe o dicionário consolidado do atendimento e gera os bytes do PDF A4 em memória (`BytesIO`).
+    - Encapsulado por: `FichaAtendimentoFacade.gerar_ficha_pdf()` em `app/facade.py`
+      (nunca precisa ser instanciado diretamente pelas rotas HTTP em `main.py`).
+    """
 
     def generate(self, data: dict[str, Any]) -> bytes:
         buffer = BytesIO()

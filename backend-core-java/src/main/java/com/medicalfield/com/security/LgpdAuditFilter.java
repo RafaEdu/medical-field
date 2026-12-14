@@ -17,8 +17,12 @@ import java.time.OffsetDateTime;
 import java.util.UUID;
 
 /**
- * Chain of Responsibility (Elo de Auditoria LGPD):
- * Registra automaticamente em `audit_logs` todas as requisições HTTP recebidas pela API Core.
+ * [PADRÃO DE PROJETO: CHAIN OF RESPONSIBILITY — Elo 1: Auditoria LGPD (API Core Java)]
+ * - O que faz: Intercepta cada requisição HTTP, mede o tempo em ms, extrai o IP real repassado
+ *   pelo Nginx (`X-Real-IP` / `X-Forwarded-For`), delega via `filterChain.doFilter()` e grava em `audit_logs` no `finally`.
+ * - Onde aparece no outro lado do projeto:
+ *   • Acionado por: qualquer chamada do Portal Web ou Mobile a `/api/core/*`.
+ *   • Visualizado em: Portal Web (`AuditoriaPage.tsx` -> `GET /api/logs/log` na API Node.js).
  */
 public class LgpdAuditFilter extends OncePerRequestFilter {
 

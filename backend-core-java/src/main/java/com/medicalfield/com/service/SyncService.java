@@ -26,8 +26,12 @@ public class SyncService {
     }
 
     /**
-     * Recebe o pacote offline completo em uma única transação atômica,
-     * respeitando a ordem de integridade referencial: Pessoas -> Prontuários -> Atendimentos.
+     * [CONTEXTO DO STRATEGY PATTERN — Sincronização Offline -> Servidor]
+     * - Recebe o lote da `sync_outbox` do Mobile (`POST /api/core/sync` via `SyncController.push`)
+     *   em transação única (`Pessoas -> Prontuários -> Atendimentos`).
+     * - Delega a resolução de conflitos ao `SyncMergeStrategy` (`LastWriteWinsStrategy`)
+     *   através dos métodos `salvarOuMesclar*` de `ClinicalService`.
+     * - Acionado no Mobile por: `SyncOutboxManager.ts` (`drainOutboxAndLogs` -> `apiClient.syncPushBatch`).
      */
     @Transactional
     public SyncDtos.SyncPushResponse syncPush(SyncDtos.SyncPushRequest request, UUID authenticatedProfissionalId) {

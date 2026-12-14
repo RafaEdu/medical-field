@@ -230,6 +230,7 @@ public class ClinicalService {
                 ? new ArrayList<>(dto.getMedicamentosAplicados())
                 : new ArrayList<>();
 
+        // [FACTORY METHOD]: Aciona `ProtocoloTriagemFactory.avaliar` para fabricar a classificação Manchester/START + Glasgow
         var classificacao = protocoloTriagemFactory.avaliar(
                 dto.getProtocoloTriagem(),
                 dto.getEscalaGlasgow(),
@@ -252,6 +253,7 @@ public class ClinicalService {
                 .updatedAt(dto.getUpdatedAt() != null ? dto.getUpdatedAt() : OffsetDateTime.now())
                 .build();
 
+        // [STRATEGY PATTERN + REPOSITORY PATTERN]: Resolve conflito via `SyncMergeStrategy` e persiste via `AtendimentoRepository`
         SyncMergeStrategy.MergeResult<Atendimento> result = syncMergeStrategy.resolveAtendimento(existing, incoming);
         Atendimento saved = result.action() == SyncMergeStrategy.MergeAction.KEPT_SERVER
                 ? result.entity()

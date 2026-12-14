@@ -13,8 +13,14 @@ export function isValidUuid(value: unknown): value is string {
 }
 
 /**
- * Repository Pattern:
- * Isola o acesso à tabela `audit_logs` no PostgreSQL.
+ * [PADRÃO DE PROJETO: REPOSITORY PATTERN — API Logs Node.js]
+ * - O que faz: Isola comandos SQL (`pg`) de inserção unitária, inserção em lote transacional
+ *   (`BEGIN`/`COMMIT` com `ON CONFLICT DO NOTHING`) e listagem paginada em `audit_logs`.
+ * - Onde é acionado no projeto:
+ *   • Interno: `chain.ts` (`onResponse` -> `insertSingle`) e `logRoutes.ts` (`POST /log` -> `insertOfflineBatch`, `GET /log` -> `findAll`).
+ *   • Outro lado (Clientes):
+ *     - Mobile: `SyncOutboxManager.ts` (`drainOutboxAndLogs` -> `apiClient.pushOfflineLogs`) envia os logs gerados offline.
+ *     - Portal Web: `AuditoriaPage.tsx` (`web-admin/src/services/api.ts` -> `logsApi.listLogs`) consulta a trilha completa.
  */
 export class AuditLogRepository {
   async insertSingle(entry: AuditLogInput): Promise<AuditLogRecord | null> {

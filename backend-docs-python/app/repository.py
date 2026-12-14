@@ -19,7 +19,16 @@ def is_valid_uuid(value: Optional[str]) -> bool:
 
 
 class AtendimentoRepository:
-    """Repository Pattern: acesso isolado ao PostgreSQL para consultas clínicas e auditoria LGPD."""
+    """
+    [PADRÃO DE PROJETO: REPOSITORY PATTERN — API Docs Python]
+    - O que faz: Encapsula todas as conexões e queries SQL (`psycopg2`) ao PostgreSQL.
+    - Como funciona: Busca os dados consolidados do atendimento (`INNER JOIN` entre
+      `atendimentos`, `prontuarios`, `pessoas` e `profissionais`) e grava logs LGPD.
+    - Onde é acionado no projeto:
+      • Interno: `FichaAtendimentoFacade` (`app/facade.py` -> `gerar_ficha_pdf`) e
+        `lgpd_audit_middleware` (`main.py` -> `insert_audit_log`).
+      • Outro lado (Cliente): Portal Web (`web-admin/src/services/api.ts` -> `docsApi.downloadFichaPdf` e `docsApi.enviarFichaEmail`).
+    """
 
     def _connect(self):
         return psycopg2.connect(settings.database_url)
