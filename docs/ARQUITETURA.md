@@ -32,7 +32,7 @@ flowchart TB
         PG[("PostgreSQL Central<br/>Banco: medicalfield<br/>Porta 5432")]
     end
 
-    SMTP["Servidor SMTP Externo<br/>(Gmail / Brevo / Mailtrap)"]
+    SMTP["Servidor SMTP Externo<br/>(Gmail)"]
 
     WEB -->|"HTTP /api/*"| NGINX
     MOB -->|"HTTP /api/core/* e /api/logs/*"| NGINX
@@ -95,25 +95,25 @@ sequenceDiagram
 
 ## 4. Mapeamento dos 6 Padrões de Projeto Obrigatórios
 
-| # | Padrão de Projeto | Módulo(s) | Responsabilidade no MedicalField | Arquivos Principais |
-|---|---|---|---|---|
-| 1 | **Repository Pattern** | Mobile (React Native), Backend Java, Backend Node, Backend Python | Isola a lógica de negócio/UI dos mecanismos de persistência (SQLite local, chamadas HTTP Axios e PostgreSQL via Spring Data JPA / `pg` / `psycopg2`). | `mobile-client/src/repositories/clinicalRepository.ts`<br/>`backend-core-java/.../repository/*.java`<br/>`backend-logs-node/src/repositories/auditLogRepository.ts`<br/>`backend-docs-python/app/repository.py` |
-| 2 | **Strategy Pattern** | Backend Java (`backend-core-java`) | Encapsula a política de resolução de conflitos e merge idempotente na sincronização (`SyncMergeStrategy` → `LastWriteWinsStrategy` baseada em `updated_at`). | `backend-core-java/.../pattern/strategy/SyncMergeStrategy.java`<br/>`backend-core-java/.../pattern/strategy/LastWriteWinsStrategy.java` |
-| 3 | **Observer Pattern** | Mobile (`mobile-client`) | `NetworkMonitor` (Subject) monitora `@react-native-community/netinfo` + switch `Offline` e notifica o `SyncOutboxManager` (Observer) para drenar automaticamente a fila `sync_outbox` e `logs_offline` ao voltar online. | `mobile-client/src/patterns/NetworkMonitor.ts`<br/>`mobile-client/src/patterns/SyncOutboxManager.ts` |
-| 4 | **Chain of Responsibility** | Todas as 3 APIs Backend | Cadeia encadeada de filtros/middlewares HTTP para medição de tempo, extração do IP real, validação JWT (`401`) e persistência automática de auditoria LGPD em `audit_logs`. | `backend-core-java/.../security/LgpdAuditFilter.java` + `JwtAuthenticationFilter.java`<br/>`backend-docs-python/main.py`<br/>`backend-logs-node/src/middlewares/chain.ts` |
-| 5 | **Facade Pattern** | Backend Python (`backend-docs-python`) | `FichaAtendimentoFacade` fornece uma interface única para consultar dados clínicos consolidados no PostgreSQL, gerar o PDF em memória (ReportLab) e enviar e-mail com anexo (SMTP). | `backend-docs-python/app/facade.py`<br/>`backend-docs-python/app/pdf_generator.py`<br/>`backend-docs-python/app/email_service.py` |
-| 6 | **Factory Method + Builder (DTO)** | Backend Java (`backend-core-java`) | `ProtocoloTriagemFactory` encapsula regras de classificação Manchester, START e Glasgow (`3–8`, `9–12`, `13–15`); DTOs com `@Builder` desacoplam entidades JPA da camada REST. | `backend-core-java/.../pattern/factory/ProtocoloTriagemFactory.java`<br/>`backend-core-java/.../dto/*.java` |
+| #   | Padrão de Projeto                  | Módulo(s)                                                         | Responsabilidade no MedicalField                                                                                                                                                                                         | Arquivos Principais                                                                                                                                                                                             |
+| --- | ---------------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | **Repository Pattern**             | Mobile (React Native), Backend Java, Backend Node, Backend Python | Isola a lógica de negócio/UI dos mecanismos de persistência (SQLite local, chamadas HTTP Axios e PostgreSQL via Spring Data JPA / `pg` / `psycopg2`).                                                                    | `mobile-client/src/repositories/clinicalRepository.ts`<br/>`backend-core-java/.../repository/*.java`<br/>`backend-logs-node/src/repositories/auditLogRepository.ts`<br/>`backend-docs-python/app/repository.py` |
+| 2   | **Strategy Pattern**               | Backend Java (`backend-core-java`)                                | Encapsula a política de resolução de conflitos e merge idempotente na sincronização (`SyncMergeStrategy` → `LastWriteWinsStrategy` baseada em `updated_at`).                                                             | `backend-core-java/.../pattern/strategy/SyncMergeStrategy.java`<br/>`backend-core-java/.../pattern/strategy/LastWriteWinsStrategy.java`                                                                         |
+| 3   | **Observer Pattern**               | Mobile (`mobile-client`)                                          | `NetworkMonitor` (Subject) monitora `@react-native-community/netinfo` + switch `Offline` e notifica o `SyncOutboxManager` (Observer) para drenar automaticamente a fila `sync_outbox` e `logs_offline` ao voltar online. | `mobile-client/src/patterns/NetworkMonitor.ts`<br/>`mobile-client/src/patterns/SyncOutboxManager.ts`                                                                                                            |
+| 4   | **Chain of Responsibility**        | Todas as 3 APIs Backend                                           | Cadeia encadeada de filtros/middlewares HTTP para medição de tempo, extração do IP real, validação JWT (`401`) e persistência automática de auditoria LGPD em `audit_logs`.                                              | `backend-core-java/.../security/LgpdAuditFilter.java` + `JwtAuthenticationFilter.java`<br/>`backend-docs-python/main.py`<br/>`backend-logs-node/src/middlewares/chain.ts`                                       |
+| 5   | **Facade Pattern**                 | Backend Python (`backend-docs-python`)                            | `FichaAtendimentoFacade` fornece uma interface única para consultar dados clínicos consolidados no PostgreSQL, gerar o PDF em memória (ReportLab) e enviar e-mail com anexo (SMTP).                                      | `backend-docs-python/app/facade.py`<br/>`backend-docs-python/app/pdf_generator.py`<br/>`backend-docs-python/app/email_service.py`                                                                               |
+| 6   | **Factory Method + Builder (DTO)** | Backend Java (`backend-core-java`)                                | `ProtocoloTriagemFactory` encapsula regras de classificação Manchester, START e Glasgow (`3–8`, `9–12`, `13–15`); DTOs com `@Builder` desacoplam entidades JPA da camada REST.                                           | `backend-core-java/.../pattern/factory/ProtocoloTriagemFactory.java`<br/>`backend-core-java/.../dto/*.java`                                                                                                     |
 
 ---
 
 ## 5. Stack Tecnológica Consolidada
 
-| Módulo | Tecnologia | Porta / Hospedagem |
-|---|---|---|
-| **API 1 — Core Clínico** | Java 21, Spring Boot 4.1.2, Spring Security 7, Spring Data JPA, Hibernate 7, JJWT 0.12.6, Lombok | `127.0.0.1:8080` → `/api/core/` |
-| **API 2 — Docs & E-mail** | Python 3, FastAPI, Uvicorn, ReportLab, `psycopg2`, `PyJWT`, `smtplib` | `127.0.0.1:8000` → `/api/docs/` |
-| **API 3 — Logs & Auditoria** | Node.js 20, TypeScript, Fastify 5, `pg`, `jsonwebtoken` | `127.0.0.1:3001` → `/api/logs/` |
-| **Portal Web Admin** | React 19, TypeScript, Vite 8, Axios, React Router (`HashRouter`), Lucide Icons | Estático via Nginx (`http://177.44.248.55/`) |
-| **Cliente Mobile** | React Native, Expo SDK 58, TypeScript, `expo-sqlite`, `@react-native-community/netinfo`, Axios | Android (Expo Go / EAS Build) |
-| **Banco Central** | PostgreSQL (`medicalfield`) | `127.0.0.1:5432` |
-| **Banco Embarcado** | SQLite (`medicalfield_offline.db`, WAL mode) | Armazenamento local do dispositivo |
+| Módulo                       | Tecnologia                                                                                       | Porta / Hospedagem                           |
+| ---------------------------- | ------------------------------------------------------------------------------------------------ | -------------------------------------------- |
+| **API 1 — Core Clínico**     | Java 21, Spring Boot 4.1.2, Spring Security 7, Spring Data JPA, Hibernate 7, JJWT 0.12.6, Lombok | `127.0.0.1:8080` → `/api/core/`              |
+| **API 2 — Docs & E-mail**    | Python 3, FastAPI, Uvicorn, ReportLab, `psycopg2`, `PyJWT`, `smtplib`                            | `127.0.0.1:8000` → `/api/docs/`              |
+| **API 3 — Logs & Auditoria** | Node.js 20, TypeScript, Fastify 5, `pg`, `jsonwebtoken`                                          | `127.0.0.1:3001` → `/api/logs/`              |
+| **Portal Web Admin**         | React 19, TypeScript, Vite 8, Axios, React Router (`HashRouter`), Lucide Icons                   | Estático via Nginx (`http://177.44.248.55/`) |
+| **Cliente Mobile**           | React Native, Expo SDK 58, TypeScript, `expo-sqlite`, `@react-native-community/netinfo`, Axios   | Android (Expo Go / EAS Build)                |
+| **Banco Central**            | PostgreSQL (`medicalfield`)                                                                      | `127.0.0.1:5432`                             |
+| **Banco Embarcado**          | SQLite (`medicalfield_offline.db`, WAL mode)                                                     | Armazenamento local do dispositivo           |
